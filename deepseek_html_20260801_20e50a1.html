@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人OA審批系統 - 決策顧問版 v4.0</title>
+    <style>
+        :root {
+            --bg: #f5f6f8;
+            --card-bg: #ffffff;
+            --primary: #4f6ef7;
+            --primary-dark: #3b54d4;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px 16px 60px;
+        }
+
+        .app-header {
+            text-align: center;
+            padding: 28px 20px 20px;
+        }
+        .app-header .logo-icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 8px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+            50% {
+                transform: translateY(-10px)
+            }
+        }
+        .app-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .app-header .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-header .icon {
+            font-size: 1.6rem;
+        }
+        .card-header h2 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            flex: 1;
+        }
+        .card-header .badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .badge-active {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .badge-done {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .badge-reject {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .badge-info {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .badge-decision {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+        .form-group label .required {
+            color: var(--danger);
+        }
+        .form-group label .optional {
+            color: #94a3b8;
+            font-weight: 400;
+            font-size: 0.75rem;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: var(--transition);
+            background: #fafbfc;
+            resize: vertical;
+            color: var(--text);
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.1);
+            background: #fff;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 700px) {
+
+            .form-row,
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .value-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .value-slider-container input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary);
+        }
+        .value-display {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+            min-width: 60px;
+            text-align: center;
+        }
+        .value-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 2px;
+            padding: 0 4px;
+        }
+        .value-score-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+        .value-score-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .comfort-budget-hint {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #166534;
+            display: none;
+        }
+        .comfort-budget-hint.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+        .emergency-fund-hint {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #9a3412;
+            display: none;
+        }
+        .emergency-fund-hint.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .tactic-breakdown {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #991b1b;
+            display: none;
+        }
+        .tactic-breakdown.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: #334155;
+            background: #f8fafc;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: var(--transition);
+            user-select: none;
+        }
+        .checkbox-item:hover {
+            background: #eef2ff;
+            border-color: #4f6ef7;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            accent-color: var(--primary);
+        }
+        .inline-input {
+            width: 100px !important;
+            margin-left: 6px;
+            padding: 4px 8px !important;
+            font-size: 0.8rem !important;
+        }
+
+        .installment-details {
+            background: #f0f9ff;
+            border: 1px dashed #4f6ef7;
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+        .installment-details.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+        .highlight-number {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1em;
+        }
+        .installment-summary {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #92400e;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            letter-spacing: 0.01em;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-success:hover {
+            filter: brightness(0.9);
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: #fff;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+        }
+        .btn-outline:hover {
+            background: #eef2ff;
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            border-radius: 18px;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: flex-start;
+            gap: 0;
+            overflow-x: auto;
+            padding: 16px 0;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+        .stepper::-webkit-scrollbar {
+            height: 4px;
+        }
+        .stepper::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            flex-shrink: 0;
+        }
+        .step-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+            transition: var(--transition);
+            position: relative;
+            z-index: 2;
+            background: #e2e8f0;
+            color: #94a3b8;
+        }
+        .step-circle.completed {
+            background: var(--success);
+            color: #fff;
+            animation: popIn 0.4s ease;
+        }
+        .step-circle.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 0 6px rgba(79, 110, 247, 0.2);
+            animation: pulse 2s infinite;
+        }
+        .step-circle.rejected {
+            background: var(--danger);
+            color: #fff;
+        }
+        .step-circle.conditional {
+            background: var(--warning);
+            color: #fff;
+        }
+        @keyframes popIn {
+            0% {
+                transform: scale(0.7)
+            }
+            60% {
+                transform: scale(1.15)
+            }
+            100% {
+                transform: scale(1)
+            }
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 6px rgba(79, 110, 247, 0.2)
+            }
+            50% {
+                box-shadow: 0 0 0 14px rgba(79, 110, 247, 0.05)
+            }
+        }
+        .step-line {
+            width: 24px;
+            height: 3px;
+            background: #e2e8f0;
+            flex-shrink: 0;
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+        .step-line.done {
+            background: var(--success);
+        }
+        .step-label-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+            min-width: 48px;
+        }
+        .step-label {
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: #94a3b8;
+            text-align: center;
+            line-height: 1.2;
+            transition: var(--transition);
+        }
+        .step-label.active-label {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .step-label.done-label {
+            color: var(--success);
+        }
+        .step-label.reject-label {
+            color: var(--danger);
+        }
+
+        .approval-card {
+            background: #fafbfc;
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-top: 10px;
+            border-left: 4px solid var(--border);
+            transition: var(--transition);
+            animation: slideUp 0.35s ease;
+        }
+        .approval-card.approved {
+            border-left-color: var(--success);
+            background: #f0fdf4;
+        }
+        .approval-card.rejected {
+            border-left-color: var(--danger);
+            background: #fef2f2;
+        }
+        .approval-card.conditional {
+            border-left-color: var(--warning);
+            background: #fffbeb;
+        }
+        .approval-card .role-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+        .approval-card .role-icon {
+            font-size: 1.4rem;
+        }
+        .approval-card .opinion {
+            font-size: 0.875rem;
+            color: #475569;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .approval-card .conditions {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: #fff;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #b45309;
+            border: 1px dashed #fcd34d;
+        }
+        .risk-tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+        .risk-low {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .risk-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .risk-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-banner {
+            text-align: center;
+            padding: 20px;
+            border-radius: var(--radius);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 16px 0;
+            animation: slideUp 0.4s ease;
+        }
+        .status-banner.approved-all {
+            background: #dcfce7;
+            color: #166534;
+            border: 2px solid var(--success);
+        }
+        .status-banner.rejected-stop {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid var(--danger);
+        }
+        .status-banner.in-progress {
+            background: #eef2ff;
+            color: #3730a3;
+            border: 2px solid var(--primary);
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            margin-bottom: 6px;
+        }
+        .history-item:hover {
+            background: #f8fafc;
+            border-color: var(--border);
+        }
+        .history-item .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dot-approved {
+            background: var(--success);
+        }
+        .dot-rejected {
+            background: var(--danger);
+        }
+        .dot-pending {
+            background: #f59e0b;
+            animation: pulse 1.5s infinite;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 1000;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.5s forwards;
+            box-shadow: var(--shadow-lg);
+        }
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px)
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0)
+            }
+        }
+        @keyframes toastOut {
+            from {
+                opacity: 1
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px)
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid #e2e8f0;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+        .loading-overlay {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* 決策評估卡片特殊樣式 */
+        .decision-card {
+            background: #faf5ff;
+            border: 1.5px solid #d8b4fe;
+            border-radius: var(--radius);
+        }
+        .decision-card .card-header {
+            border-bottom-color: #d8b4fe;
+        }
+        .decision-card .card-header .badge {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+        .decision-question {
+            font-weight: 500;
+            color: #4c1d95;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+        .decision-question .q-icon {
+            margin-right: 6px;
+        }
+        .decision-summary {
+            background: #f3e8ff;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            border-left: 4px solid #7c3aed;
+            font-size: 0.9rem;
+            color: #4c1d95;
+        }
+        .decision-summary strong {
+            color: #2e1065;
+        }
+
+        /* 表單內輔助文字 */
+        .hint-text {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .tag-purple {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <span class="logo-icon">🏛️</span>
+            <h1>個人OA審批系統</h1>
+            <p class="subtitle">AI多角色把關 · 決策顧問 · 收益/損失分析 · 借款能力 · 人情債評估</p>
+        </header>
+
+        <div id="mainContent">
+            <!-- 新建申請表單 -->
+            <div class="card" id="newApplicationCard">
+                <div class="card-header">
+                    <span class="icon">📝</span>
+                    <h2>新建採購申請</h2>
+                    <span class="badge badge-active" id="draftBadge" style="display:none;">草稿</span>
+                </div>
+                <form id="applicationForm" onsubmit="return false;">
+                    <div class="form-group">
+                        <label><span class="required">*</span> 物品名稱</label>
+                        <input type="text" id="itemName" placeholder="例如：iPhone 16 Pro、線上課程、保險商品..." required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><span class="required">*</span> 預計價格 (TWD)</label>
+                            <input type="number" id="itemPrice" placeholder="輸入金額" required min="1" step="1" oninput="updateInstallmentPreview(); updateComfortBudgetHint(); checkDailyCostTactic();">
+                        </div>
+                        <div class="form-group">
+                            <label><span class="required">*</span> 緊急程度</label>
+                            <select id="urgency" required>
+                                <option value="">請選擇</option>
+                                <option value="low">🟢 低 - 可以等</option>
+                                <option value="medium">🟡 中 - 近期需要</option>
+                                <option value="high">🔴 高 - 急需</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label><span class="required">*</span> 購買理由</label>
+                        <textarea id="purchaseReason" rows="3" placeholder="詳細說明你為什麼想買？賣家如何說服你？" required></textarea>
+                    </div>
+
+                    <!-- ===== 決策評估 (新增) ===== -->
+                    <div class="card decision-card" style="margin-bottom:16px;padding:18px;">
+                        <div class="card-header" style="margin-bottom:10px;padding-bottom:10px;">
+                            <span class="icon">🧠</span>
+                            <h2 style="font-size:1.05rem;">決策評估 · 購買前自我反思</h2>
+                            <span class="badge badge-decision">理性把關</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="decision-question"><span class="q-icon">📈</span> 買了之後，你可以獲得什麼具體收益？</label>
+                            <textarea id="gainAfterBuy" rows="2" placeholder="例如：提升工作效率（每天省1小時）、學到可變現技能、改善健康、節省未來開銷..."></textarea>
+                            <div class="hint-text">越具體越好，盡量量化（時間、金錢、機會）</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="decision-question"><span class="q-icon">📉</span> 如果沒買，你會損失什麼？</label>
+                            <textarea id="lossIfNotBuy" rows="2" placeholder="例如：錯過優惠（省$2000）、無法解決當前痛點、落後同儕、失去成長機會..."></textarea>
+                            <div class="hint-text">是真實損失，還是「害怕錯過」(FOMO)？</div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="decision-question"><span class="q-icon">🚨</span> 若真的發生意外（失業/生病/急用），你借得到錢嗎？</label>
+                                <select id="borrowAbility">
+                                    <option value="can">✅ 可以，有備用金或親友可支援</option>
+                                    <option value="uncertain" selected>❓ 不確定</option>
+                                    <option value="cannot">🚫 不能，已經很吃緊</option>
+                                </select>
+                                <div class="hint-text">考量儲蓄、親友支援、銀行信用</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="decision-question"><span class="q-icon">🤝</span> 你需要欠人情債嗎？</label>
+                                <select id="favorDebt" onchange="toggleFavorDebtDetail()">
+                                    <option value="no">✅ 不需要</option>
+                                    <option value="maybe">❓ 可能需要</option>
+                                    <option value="yes">⚠️ 需要，要跟別人借錢</option>
+                                </select>
+                                <div class="hint-text">向家人、朋友、同事借錢，會影響關係</div>
+                            </div>
+                        </div>
+                        <div class="form-group" id="favorDebtDetailGroup" style="display:none;">
+                            <label>若需要借錢，向誰借？還款計畫？</label>
+                            <textarea id="favorDebtDetail" rows="2" placeholder="例如：跟媽媽借3萬，分6個月還清..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 需求真偽檢查 -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>想要 / 必要</label>
+                            <select id="needType">
+                                <option value="want">想要 - 主要是情緒、興趣、犒賞</option>
+                                <option value="mixed" selected>混合 - 有用但不是非買不可</option>
+                                <option value="necessary">必要 - 不買會影響工作/生活</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>是否有平替物</label>
+                            <select id="hasAlternative">
+                                <option value="unknown" selected>還沒查</option>
+                                <option value="yes">有，而且可接受</option>
+                                <option value="partial">有，但效果較弱</option>
+                                <option value="no">沒有合理平替</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>平替方案 <span class="optional">選填</span></label>
+                        <textarea id="alternativeDesc" rows="2" placeholder="例如：先用免費資源、租借、二手、舊設備、開源工具、找朋友借..."></textarea>
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>買了會不會被罵</label>
+                            <select id="scoldRisk">
+                                <option value="low" selected>低 - 可合理說明</option>
+                                <option value="medium">中 - 可能被質疑</option>
+                                <option value="high">高 - 大概率被罵</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>可能會用不太到</label>
+                            <select id="usageConcern">
+                                <option value="low" selected>低 - 會穩定使用</option>
+                                <option value="medium">中 - 不確定能否持續</option>
+                                <option value="high">高 - 很可能用不到</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>可能放著生灰</label>
+                            <select id="dustRisk">
+                                <option value="low" selected>低 - 有明確使用場景</option>
+                                <option value="medium">中 - 可能三分鐘熱度</option>
+                                <option value="high">高 - 只有一時快樂</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>SWOT - 優勢 / 機會</label>
+                            <textarea id="swotPositive" rows="2" placeholder="買了會帶來什麼實際好處？有什麼機會？"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>SWOT - 劣勢 / 威脅</label>
+                            <textarea id="swotNegative" rows="2" placeholder="成本、閒置、衝動、被話術、維護費、後悔風險..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 潛在價值評估 -->
+                    <div class="form-group">
+                        <label>📈 物品潛在價值評估 <span class="optional">(未來性 / 市場需求潛力 / 個人成長幫助)</span></label>
+                        <div class="value-slider-container">
+                            <span style="font-size:0.8rem;color:#94a3b8;">低</span>
+                            <input type="range" id="potentialValue" min="0" max="100" value="50" step="5" oninput="updateValueDisplay()">
+                            <span style="font-size:0.8rem;color:#94a3b8;">高</span>
+                            <span class="value-display" id="valueDisplay">50</span>
+                        </div>
+                        <div class="value-labels">
+                            <span>0 - 純消耗品</span><span>50 - 有助成長</span><span>100 - 高回報投資</span>
+                        </div>
+                        <div class="value-score-bar">
+                            <div class="value-score-fill" id="valueScoreFill" style="width:50%;background:#4f6ef7;"></div>
+                        </div>
+                    </div>
+
+                    <!-- 心理無壓力預算 -->
+                    <div class="form-group">
+                        <label>🧘 心理無壓力預算 (TWD) <span class="optional">— 你覺得花多少錢完全不會心疼？</span></label>
+                        <input type="number" id="comfortBudget" placeholder="例如：3000" min="0" step="1" oninput="updateComfortBudgetHint()">
+                        <div class="comfort-budget-hint" id="comfortBudgetHint"></div>
+                    </div>
+
+                    <!-- 分期付款設定 -->
+                    <div class="form-group">
+                        <label>💳 分期付款設定</label>
+                        <label class="checkbox-item" style="display:inline-flex;">
+                            <input type="checkbox" id="considerInstallment" onchange="toggleInstallmentDetails(); checkDailyCostTactic();">
+                            <span>我打算使用分期付款</span>
+                        </label>
+                        <div class="installment-details" id="installmentDetails">
+                            <div class="form-row-3">
+                                <div class="form-group">
+                                    <label>分期期數</label>
+                                    <select id="installmentMonths" onchange="updateInstallmentPreview(); checkDailyCostTactic();">
+                                        <option value="3">3 期</option><option value="6" selected>6 期</option>
+                                        <option value="12">12 期</option><option value="18">18 期</option>
+                                        <option value="24">24 期</option><option value="30">30 期</option>
+                                        <option value="36">36 期</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>年利率 (%)</label>
+                                    <input type="number" id="installmentRate" placeholder="例如：5" value="5" min="0" max="30" step="0.1" oninput="updateInstallmentPreview(); checkDailyCostTactic();">
+                                </div>
+                                <div class="form-group">
+                                    <label>手續費 (TWD)</label>
+                                    <input type="number" id="installmentFee" placeholder="選填" value="0" min="0" step="1" oninput="updateInstallmentPreview(); checkDailyCostTactic();">
+                                </div>
+                            </div>
+                            <div class="installment-summary" id="installmentSummary"></div>
+                        </div>
+                    </div>
+
+                    <!-- 賣家推銷手段 -->
+                    <div class="form-group">
+                        <label>⚠️ 賣家推銷手段（可複選，有助防詐分析）</label>
+                        <div class="checkbox-group" id="salesTactics">
+                            <label class="checkbox-item"><input type="checkbox" value="限時優惠" onchange="checkDailyCostTactic()"> 限時優惠</label>
+                            <label class="checkbox-item"><input type="checkbox" value="明年漲價" onchange="checkDailyCostTactic()"> 賣家說明年會漲價</label>
+                            <label class="checkbox-item"><input type="checkbox" value="限量名額" onchange="checkDailyCostTactic()"> 限量名額</label>
+                            <label class="checkbox-item"><input type="checkbox" value="每天才XX元" onchange="checkDailyCostTactic()"> 🚨「每天才XX元」話術</label>
+                            <label class="checkbox-item"><input type="checkbox" value="其他壓力" onchange="checkDailyCostTactic()"> 其他：<input type="text" id="otherTacticDesc" class="inline-input" placeholder="簡述"></label>
+                        </div>
+                        <div class="tactic-breakdown" id="tacticBreakdown">
+                            <span style="font-size:1.2rem;">⚠️</span> <strong>話術拆解警告：</strong>
+                            <div id="tacticBreakdownContent"></div>
+                        </div>
+                    </div>
+
+                    <!-- 財務背景 -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>月收入 (TWD)</label>
+                            <input type="number" id="monthlyIncome" placeholder="選填" step="1" oninput="updateEmergencyFundHint()">
+                        </div>
+                        <div class="form-group">
+                            <label>家庭負擔人數（含自己）</label>
+                            <input type="number" id="familySize" placeholder="選填" min="1" step="1" value="1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>👨‍👩‍👧 每人每月扶養/生活費估算 (TWD) <span class="optional">— 用於計算家庭實際負擔</span></label>
+                        <input type="number" id="costPerDependent" placeholder="例如：15000" value="10000" min="0" step="1">
+                        <small style="color:#64748b;">預設 10,000 元/人/月，可依實際情況調整（含伙食、教育、醫療等）</small>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>每月固定支出 (TWD)</label>
+                            <input type="number" id="monthlyExpense" placeholder="選填，如房租、水電、保險等" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>目前儲蓄 (TWD)</label>
+                            <input type="number" id="currentSavings" placeholder="選填" step="1" oninput="updateEmergencyFundHint()">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>其他既有每月分期 (TWD)</label>
+                            <input type="number" id="existingInstallmentPayment" placeholder="選填，如手機、家電、課程分期" min="0" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>既有分期說明 <span class="optional">選填</span></label>
+                            <input type="text" id="existingInstallmentDesc" placeholder="例如：手機剩 8 期、課程剩 12 期">
+                        </div>
+                    </div>
+                    <div class="emergency-fund-hint" id="emergencyFundHint"></div>
+                    <button type="button" class="btn btn-primary" style="width:100%;" onclick="submitApplication()">
+                        🚀 提交申請，啟動審批流程
+                    </button>
+                </form>
+                <p style="font-size:0.7rem;color:#94a3b8;margin-top:8px;text-align:center;">
+                    提交後將由 7 位 AI 角色依序審批，含全新「🧠 決策顧問」評估收益、損失、借款能力與人情債
+                </p>
+            </div>
+
+            <!-- 審批流程視圖 -->
+            <div id="approvalView" style="display:none;">
+                <div class="card" id="stepperCard">
+                    <div class="stepper" id="stepperContainer"></div>
+                    <div id="statusBanner"></div>
+                </div>
+                <div class="card" id="approvalDetailsCard">
+                    <div class="card-header">
+                        <span class="icon">📋</span>
+                        <h2>審批記錄</h2>
+                        <span id="approvalProgressBadge" class="badge badge-active">審批中</span>
+                    </div>
+                    <div id="approvalRecords"></div>
+                    <div id="approvalActions" class="btn-group"></div>
+                    <div id="loadingArea"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 歷史記錄 -->
+        <div class="card" id="historyCard">
+            <div class="card-header">
+                <span class="icon">📚</span>
+                <h2>申請記錄</h2>
+                <span style="font-size:0.75rem;color:#94a3b8;" id="historyCount">0 筆</span>
+            </div>
+            <div id="historyList">
+                <p style="text-align:center;color:#94a3b8;padding:20px;">尚無申請記錄</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="clearHistory()" style="margin-top:8px;" id="clearHistoryBtn" disabled>
+                🗑️ 清除所有記錄
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" style="display:none;"></div>
+
+    <script>
+        (function() {
+            // ===== 角色定義 (新增 決策顧問) =====
+            const ROLES = [
+                { id: 'self', name: '自己', icon: '👤', desc: '填寫購買理由與意見' },
+                { id: 'purchasing', name: '採購審批', icon: '🛒', desc: '評估採購合理性、分期可行性與潛在價值' },
+                { id: 'finance', name: '財務審批', icon: '💰', desc: '評估個人財務承受能力，含分期成本與心理預算' },
+                { id: 'needs', name: '需求評估師', icon: '🔍', desc: '區分想要與需要，評估潛在價值' },
+                { id: 'family', name: '家庭支柱分析師', icon: '🏠', desc: '從家庭責任與扶養費角度把關' },
+                { id: 'antifraud', name: '防詐與衝動消費分析師', icon: '🛡️', desc: '檢查詐騙風險、話術拆解與衝動消費' },
+                { id: 'decision', name: '決策顧問', icon: '🧠', desc: '綜合評估收益、損失、借款能力與人情債' }
+            ];
+
+            let currentApplication = null;
+            let applications = [];
+            let isProcessing = false;
+            const $ = (id) => document.getElementById(id);
+
+            function showToast(m) {
+                const t = $('toast');
+                t.textContent = m;
+                t.style.display = 'block';
+                t.style.animation = 'none';
+                t.offsetHeight;
+                t.style.animation = 'toastIn 0.3s ease, toastOut 0.3s ease 2.8s forwards';
+                setTimeout(() => { t.style.display = 'none'; }, 3200);
+            }
+
+            function formatTime(iso) {
+                if (!iso) return '未知';
+                const d = new Date(iso),
+                    n = new Date(),
+                    diff = n - d;
+                if (diff < 60000) return '剛剛';
+                if (diff < 3600000) return `${Math.floor(diff/60000)} 分鐘前`;
+                if (diff < 86400000) return `${Math.floor(diff/3600000)} 小時前`;
+                return d.toLocaleDateString('zh-TW', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            }
+
+            function escapeHtml(s) { if (!s) return ''; const d = document.createElement('div');
+                d.textContent = s; return d.innerHTML; }
+
+            function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+            // ---- UI 輔助 ----
+            function updateValueDisplay() {
+                const v = parseInt($('potentialValue').value) || 50;
+                $('valueDisplay').textContent = v;
+                const f = $('valueScoreFill');
+                f.style.width = v + '%';
+                f.style.background = v < 30 ? '#ef4444' : v < 60 ? '#f59e0b' : '#22c55e';
+            }
+
+            function updateComfortBudgetHint() {
+                const price = parseInt($('itemPrice').value) || 0;
+                const comfort = parseInt($('comfortBudget').value) || 0;
+                const hint = $('comfortBudgetHint');
+                if (price <= 0 || comfort <= 0) { hint.classList.remove('show'); return; }
+                hint.classList.add('show');
+                const ratio = price / comfort;
+                if (ratio <= 1) {
+                    hint.innerHTML = `✅ 價格 ≤ 心理無壓力預算。舒適圈內。`;
+                    hint.style.background = '#f0fdf4';
+                    hint.style.borderColor = '#bbf7d0';
+                    hint.style.color = '#166534';
+                } else if (ratio <= 2) {
+                    hint.innerHTML = `⚠️ 價格是心理預算的 <strong>${ratio.toFixed(1)} 倍</strong>。輕微超出。`;
+                    hint.style.background = '#fffbeb';
+                    hint.style.borderColor = '#fcd34d';
+                    hint.style.color = '#92400e';
+                } else if (ratio <= 5) {
+                    hint.innerHTML = `🔴 價格是心理預算的 <strong>${ratio.toFixed(1)} 倍</strong>。明顯超出。`;
+                    hint.style.background = '#fef2f2';
+                    hint.style.borderColor = '#fecaca';
+                    hint.style.color = '#991b1b';
+                } else {
+                    hint.innerHTML = `🚨 價格是心理預算的 <strong>${ratio.toFixed(1)} 倍</strong>！嚴重超出。`;
+                    hint.style.background = '#fef2f2';
+                    hint.style.borderColor = '#fca5a5';
+                    hint.style.color = '#7f1d1d';
+                }
+            }
+
+            function updateEmergencyFundHint() {
+                const income = parseInt($('monthlyIncome').value) || 0;
+                const savings = parseInt($('currentSavings').value) || 0;
+                const hint = $('emergencyFundHint');
+                if (income <= 0) { hint.classList.remove('show'); return; }
+                const required = income * 6;
+                const gap = Math.max(required - savings, 0);
+                hint.classList.add('show');
+                if (gap === 0) {
+                    hint.innerHTML =
+                        `✅ 緊急預備金水位達標：目前 ${savings.toLocaleString()} 元，門檻 ${required.toLocaleString()} 元（月收入 × 6）。`;
+                    hint.style.background = '#f0fdf4';
+                    hint.style.borderColor = '#bbf7d0';
+                    hint.style.color = '#166534';
+                } else {
+                    hint.innerHTML =
+                        `🚫 緊急預備金水位不足：目前 ${savings.toLocaleString()} 元，門檻 ${required.toLocaleString()} 元，尚缺 ${gap.toLocaleString()} 元。財務審批將直接駁回，建議先存錢補水位。`;
+                    hint.style.background = '#fff7ed';
+                    hint.style.borderColor = '#fed7aa';
+                    hint.style.color = '#9a3412';
+                }
+            }
+
+            function toggleFavorDebtDetail() {
+                const val = $('favorDebt').value;
+                const grp = $('favorDebtDetailGroup');
+                if (val === 'yes' || val === 'maybe') {
+                    grp.style.display = 'block';
+                } else {
+                    grp.style.display = 'none';
+                }
+            }
+
+            function checkDailyCostTactic() {
+                const dailyTactic = document.querySelector('#salesTactics input[value="每天才XX元"]');
+                const isChecked = dailyTactic && dailyTactic.checked;
+                const breakdown = $('tacticBreakdown');
+                const content = $('tacticBreakdownContent');
+                const price = parseInt($('itemPrice').value) || 0;
+                if (!isChecked || price <= 0) { breakdown.classList.remove('show'); return; }
+                const isInstallment = $('considerInstallment').checked;
+                const months = parseInt($('installmentMonths').value) || 1;
+                const installment = isInstallment ? calculateInstallment(price, months, parseFloat($('installmentRate')
+                    .value) || 0, parseInt($('installmentFee').value) || 0) : null;
+                const monthlyCost = installment ? installment.monthlyPayment : price;
+                const dailyCost = Math.round(monthlyCost / 30);
+                const weeklyCost = Math.round(monthlyCost / 4.3);
+                const yearlyCost = installment ? monthlyCost * Math.min(months, 12) : price;
+                const totalCost = installment ? installment.totalCost : price;
+                breakdown.classList.add('show');
+                content.innerHTML = `
+                    <p style="margin-top:6px;">🚨 <strong>賣家話術：「每天才 ${dailyCost.toLocaleString()} 元！」</strong></p>
+                    <p style="color:#64748b;">預計價格是總價，不是月費。請先換算成真實付款節奏：</p>
+                    <table style="width:100%;margin-top:8px;border-collapse:collapse;font-size:0.85rem;">
+                        <tr><td>📅 每天（話術焦點）</td><td style="text-align:right;color:#ef4444;font-weight:700;">≈ ${dailyCost.toLocaleString()} 元</td><td style="font-size:0.7rem;color:#94a3b8;">← 賣家希望你只想這個</td></tr>
+                        <tr><td>📆 每週</td><td style="text-align:right;font-weight:700;">≈ ${weeklyCost.toLocaleString()} 元</td><td></td></tr>
+                        <tr style="background:#fef2f2;"><td>📋 <strong>${installment?'每期/月實際支出':'本次總價'}</strong></td><td style="text-align:right;color:#dc2626;font-weight:700;">= ${monthlyCost.toLocaleString()} 元${installment?'/月':''}</td><td style="font-size:0.7rem;color:#dc2626;">${installment?'← 總價 ÷ 分期期數後的每月壓力':'← 這次真正要花的總額'}</td></tr>
+                        <tr style="background:#fee2e2;"><td>📅 <strong>一年內支出</strong></td><td style="text-align:right;color:#dc2626;font-weight:700;">= ${yearlyCost.toLocaleString()} 元</td><td style="font-size:0.7rem;color:#dc2626;">← ${installment?'最多抓前 12 期':'一次性支出，不再乘以 12'}</td></tr>
+                        <tr><td>🧾 商品總成本</td><td style="text-align:right;font-weight:700;">= ${totalCost.toLocaleString()} 元</td><td></td></tr>
+                    </table>
+                    <p style="margin-top:8px;color:#991b1b;">⚠️ <strong>心理學陷阱：</strong>「每天才XX元」利用<strong>心理錨定效應</strong>，把總價與分期壓力拆成微不足道的日費。請以「商品總價、每期現金流、一年內支出」為判斷基準。</p>`;
+            }
+
+            function calculateInstallment(price, months, annualRate, fee) {
+                const monthlyRate = annualRate / 100 / 12;
+                let monthlyPayment, totalCost;
+                if (monthlyRate === 0) { monthlyPayment = Math.round(price / months);
+                    totalCost = price + (fee || 0); } else { const factor = Math.pow(1 + monthlyRate, months);
+                    monthlyPayment = Math.round(price * monthlyRate * factor / (factor - 1));
+                    totalCost = monthlyPayment * months + (fee || 0); }
+                return { monthlyPayment, totalCost, totalInterest: totalCost - price - (fee || 0), months, annualRate,
+                    fee: fee || 0 };
+            }
+
+            function updateInstallmentPreview() {
+                const price = parseInt($('itemPrice').value) || 0,
+                    months = parseInt($('installmentMonths').value) || 6;
+                const rate = parseFloat($('installmentRate').value) || 0,
+                    fee = parseInt($('installmentFee').value) || 0;
+                if (price <= 0 || !$('considerInstallment').checked) { $('installmentSummary').innerHTML = ''; return; }
+                const c = calculateInstallment(price, months, rate, fee);
+                $('installmentSummary').innerHTML =
+                    `<strong>📊 分期試算：</strong><br>每期 <span class="highlight-number">${c.monthlyPayment.toLocaleString()} 元</span> × ${months} 期<br>總支付 <span class="highlight-number">${c.totalCost.toLocaleString()} 元</span>${c.totalInterest>0?`<span style="color:#ef4444;">（利息 ${c.totalInterest.toLocaleString()} 元）</span>`:'<span style="color:#22c55e;">（零利率）</span>'}${fee>0?`<br>手續費：${fee.toLocaleString()} 元`:''}`;
+            }
+
+            function toggleInstallmentDetails() {
+                const d = $('installmentDetails');
+                if ($('considerInstallment').checked) { d.classList.add('show');
+                    updateInstallmentPreview(); } else { d.classList.remove('show');
+                    $('installmentSummary').innerHTML = ''; }
+            }
+
+            // ---- LocalStorage ----
+            function loadApplications() { try { applications = JSON.parse(localStorage.getItem('oa_applications') ||
+                        '[]'); } catch (e) { applications = []; } }
+
+            function saveApplications() { localStorage.setItem('oa_applications', JSON.stringify(applications)); }
+
+            // ---- 表單資料收集 (含決策評估) ----
+            function getFormData() {
+                const tactics = [];
+                document.querySelectorAll('#salesTactics input[type="checkbox"]:checked').forEach(cb => {
+                    if (cb.value === '其他壓力') { const d = ($('otherTacticDesc').value || '').trim();
+                        tactics.push(d ? `其他壓力：${d}` : '其他壓力'); } else tactics.push(cb.value);
+                });
+                const considerInstallment = $('considerInstallment').checked;
+                const price = parseInt($('itemPrice').value) || 0;
+                let installmentInfo = null;
+                if (considerInstallment && price > 0) installmentInfo = calculateInstallment(price, parseInt($(
+                    'installmentMonths').value) || 6, parseFloat($('installmentRate').value) || 0, parseInt($(
+                    'installmentFee').value) || 0);
+                const hasDailyCostTactic = tactics.includes('每天才XX元');
+                const monthlyIncome = parseInt($('monthlyIncome').value) || null;
+                const currentSavings = parseInt($('currentSavings').value) || null;
+                const existingInstallmentPayment = parseInt($('existingInstallmentPayment').value) || 0;
+                const existingInstallmentDesc = ($('existingInstallmentDesc').value || '').trim();
+                const emergencyFundRequired = monthlyIncome ? monthlyIncome * 6 : null;
+                const emergencyFundGap = emergencyFundRequired !== null ? Math.max(emergencyFundRequired - (currentSavings ||
+                    0), 0) : null;
+                const paymentMonths = installmentInfo ? installmentInfo.months : 1;
+                const paymentMonthlyCost = installmentInfo ? installmentInfo.monthlyPayment : price;
+
+                // ---- 決策評估欄位 ----
+                const gainAfterBuy = ($('gainAfterBuy').value || '').trim();
+                const lossIfNotBuy = ($('lossIfNotBuy').value || '').trim();
+                const borrowAbility = $('borrowAbility').value || 'uncertain';
+                const favorDebt = $('favorDebt').value || 'no';
+                const favorDebtDetail = ($('favorDebtDetail').value || '').trim();
+
+                return {
+                    itemName: ($('itemName').value || '').trim(),
+                    itemPrice: price,
+                    urgency: $('urgency').value,
+                    purchaseReason: ($('purchaseReason').value || '').trim(),
+                    needType: $('needType').value || 'mixed',
+                    hasAlternative: $('hasAlternative').value || 'unknown',
+                    alternativeDesc: ($('alternativeDesc').value || '').trim(),
+                    scoldRisk: $('scoldRisk').value || 'low',
+                    usageConcern: $('usageConcern').value || 'low',
+                    dustRisk: $('dustRisk').value || 'low',
+                    swotPositive: ($('swotPositive').value || '').trim(),
+                    swotNegative: ($('swotNegative').value || '').trim(),
+                    potentialValue: parseInt($('potentialValue').value) || 50,
+                    comfortBudget: parseInt($('comfortBudget').value) || 0,
+                    comfortRatio: (parseInt($('comfortBudget').value) || 0) > 0 ? price / (parseInt($('comfortBudget')
+                        .value) || 1) : null,
+                    considerInstallment,
+                    installmentInfo,
+                    highPressureTactics: tactics,
+                    hasDailyCostTactic,
+                    dailyCostBreakdown: hasDailyCostTactic && price > 0 ? { monthlyCost: paymentMonthlyCost,
+                        dailyCost: Math.round(paymentMonthlyCost / 30), weeklyCost: Math.round(paymentMonthlyCost /
+                            4.3), yearlyCost: paymentMonthlyCost * Math.min(paymentMonths, 12),
+                        totalCost: installmentInfo ? installmentInfo.totalCost : price,
+                        isInstallment: considerInstallment, months: paymentMonths } : null,
+                    monthlyIncome,
+                    familySize: parseInt($('familySize').value) || 1,
+                    costPerDependent: parseInt($('costPerDependent').value) || 10000,
+                    monthlyExpense: parseInt($('monthlyExpense').value) || null,
+                    currentSavings,
+                    existingInstallmentPayment,
+                    existingInstallmentDesc,
+                    emergencyFundRequired,
+                    emergencyFundGap,
+                    isEmergencyFundLow: emergencyFundRequired !== null && (currentSavings || 0) < emergencyFundRequired,
+                    // 決策評估
+                    gainAfterBuy,
+                    lossIfNotBuy,
+                    borrowAbility,
+                    favorDebt,
+                    favorDebtDetail,
+                };
+            }
+
+            // ---- 建立申請 ----
+            function createApplication(fd) {
+                const app = {
+                    id: 'APP-' + Date.now().toString(36).toUpperCase(),
+                    created_at: new Date().toISOString(),
+                    status: 'in_progress',
+                    form_data: fd,
+                    nodes: ROLES.map((r, i) => ({
+                        role_id: r.id,
+                        role_name: r.name,
+                        role_icon: r.icon,
+                        status: i === 0 ? 'completed' : 'pending',
+                        result: i === 0 ? 'approve' : null,
+                        opinion: i === 0 ? fd.purchaseReason : null,
+                        conditions: null,
+                        risk_level: null,
+                        processed_at: i === 0 ? new Date().toISOString() : null
+                    })),
+                    current_node_index: 1
+                };
+                applications.unshift(app);
+                saveApplications();
+                return app;
+            }
+
+            function updateApplicationNode(appId, ni, upd) {
+                const app = applications.find(a => a.id === appId);
+                if (!app) return;
+                Object.assign(app.nodes[ni], upd);
+                app.nodes[ni].processed_at = new Date().toISOString();
+                if (upd.result === 'approve' || upd.result === 'conditional') {
+                    app.current_node_index = ni + 1;
+                    if (app.current_node_index >= app.nodes.length) app.status = 'approved';
+                } else if (upd.result === 'reject') app.status = 'rejected';
+                saveApplications();
+                if (currentApplication && currentApplication.id === appId) currentApplication = app;
+            }
+
+            // ---- 提交與切換 ----
+            function submitApplication() {
+                const fd = getFormData();
+                if (!fd.itemName) { showToast('⚠️ 請填寫物品名稱'); return; }
+                if (!fd.itemPrice || fd.itemPrice <= 0) { showToast('⚠️ 請填寫有效價格'); return; }
+                if (!fd.urgency) { showToast('⚠️ 請選擇緊急程度'); return; }
+                if (!fd.purchaseReason) { showToast('⚠️ 請填寫購買理由'); return; }
+                currentApplication = createApplication(fd);
+                showApprovalView();
+                renderAll();
+                showToast('✅ 申請已提交！');
+                $('approvalView').scrollIntoView({ behavior: 'smooth' });
+                renderHistory();
+            }
+
+            function showNewApplicationForm() { $('newApplicationCard').style.display = '';
+                $('approvalView').style.display = 'none'; }
+
+            function showApprovalView() { $('newApplicationCard').style.display = 'none';
+                $('approvalView').style.display = ''; }
+
+            // ---- Render ----
+            function renderAll() { if (!currentApplication) return;
+                renderStepper();
+                renderApprovalRecords();
+                renderApprovalActions();
+                renderStatusBanner(); }
+
+            function renderStepper() {
+                const nodes = currentApplication.nodes;
+                let h = '';
+                nodes.forEach((n, i) => {
+                    let cc = 'step-circle';
+                    if (n.result === 'approve') cc += ' completed';
+                    else if (n.result === 'conditional') cc += ' conditional';
+                    else if (n.result === 'reject') cc += ' rejected';
+                    else if (i === currentApplication.current_node_index && currentApplication.status ===
+                        'in_progress') cc += ' active';
+                    let lc = 'step-label';
+                    if (n.result === 'approve' || n.result === 'conditional') lc += ' done-label';
+                    else if (n.result === 'reject') lc += ' reject-label';
+                    else if (i === currentApplication.current_node_index && currentApplication.status ===
+                        'in_progress') lc += ' active-label';
+                    h += `<div class="step-item"><div class="step-label-group"><div class="${cc}">${n.result==='approve'?'✓':n.result==='reject'?'✗':n.result==='conditional'?'⚠':i+1}</div><span class="${lc}">${n.role_name}</span></div>${i<nodes.length-1?`<div class="step-line ${n.result==='approve'||n.result==='conditional'?'done':''}"></div>`:''}</div>`;
+                });
+                $('stepperContainer').innerHTML = h;
+            }
+
+            function renderApprovalRecords() {
+                const nodes = currentApplication.nodes;
+                let h = '';
+                nodes.forEach((n, i) => {
+                    if (n.status === 'pending' && n.result === null) {
+                        h +=
+                            `<div class="approval-card" style="opacity:0.5;"><div class="role-header"><span class="role-icon">${n.role_icon}</span><span>${n.role_name}</span><span style="font-size:0.7rem;color:#94a3b8;">⏳ 等待審批</span></div><p style="color:#94a3b8;font-size:0.8rem;">尚未提交</p></div>`;
+                    } else if (n.status === 'completed' || n.result) {
+                        let cc = 'approval-card';
+                        if (n.result === 'approve') cc += ' approved';
+                        else if (n.result === 'reject') cc += ' rejected';
+                        else if (n.result === 'conditional') cc += ' conditional';
+                        const rb = n.result === 'approve' ? '✅ 通過' : n.result === 'reject' ? '❌ 駁回' :
+                        '⚠️ 有條件通過';
+                        const rt = n.risk_level ? `<span class="risk-tag risk-${n.risk_level}">風險：${n.risk_level==='low'?'低':n.risk_level==='medium'?'中':'高'}</span>` :
+                            '';
+                        h += `<div class="${cc}"><div class="role-header"><span class="role-icon">${n.role_icon}</span><span>${n.role_name}</span><span style="font-weight:700;">${rb}</span>${rt}</div><div class="opinion">${escapeHtml(n.opinion||'')}</div>${n.conditions?`<div class="conditions">📎 ${escapeHtml(n.conditions)}</div>`:''}<div style="font-size:0.7rem;color:#94a3b8;margin-top:6px;">${formatTime(n.processed_at)}</div></div>`;
+                    }
+                });
+                $('approvalRecords').innerHTML = h || '<p style="color:#94a3b8;">尚無審批記錄</p>';
+                const approvedCount = nodes.filter(n => n.result === 'approve' || n.result === 'conditional').length;
+                const badge = $('approvalProgressBadge');
+                if (currentApplication.status === 'approved') { badge.textContent = '🎉 全部通過';
+                    badge.className = 'badge badge-done'; } else if (currentApplication.status === 'rejected') { badge
+                        .textContent = '🚫 已駁回';
+                    badge.className = 'badge badge-reject'; } else { badge.textContent =
+                        `審批中 (${approvedCount}/${nodes.length})`;
+                    badge.className = 'badge badge-active'; }
+            }
+
+            function renderApprovalActions() {
+                const c = $('approvalActions');
+                if (!currentApplication || currentApplication.status === 'approved' || currentApplication.status ===
+                    'rejected') {
+                    let h = '';
+                    if (currentApplication && currentApplication.status === 'rejected') h +=
+                        `<button class="btn btn-outline" onclick="resubmitApplication()">📝 修改並重新提交</button>`;
+                    h += `<button class="btn btn-outline" onclick="newApplication()">📋 建立新申請</button>`;
+                    c.innerHTML = h;
+                    return;
+                }
+                const ni = currentApplication.current_node_index;
+                if (ni >= currentApplication.nodes.length) { c.innerHTML =
+                        '<button class="btn btn-success" onclick="finalizeApproval()">🎉 完成審批</button>'; return; }
+                const nr = currentApplication.nodes[ni];
+                c.innerHTML =
+                    `<button class="btn btn-primary" onclick="triggerNextApproval()" ${isProcessing?'disabled':''}>${isProcessing?'<span class="spinner"></span> 審批中...':`➡️ 提交給「${nr.role_name}」審批`}</button><button class="btn btn-outline btn-sm" onclick="triggerAllApprovals()" ${isProcessing?'disabled':''}>⚡ 一鍵審批全部</button>`;
+            }
+
+            function renderStatusBanner() {
+                const b = $('statusBanner');
+                if (!currentApplication) { b.innerHTML = ''; return; }
+                if (currentApplication.status === 'approved') b.innerHTML =
+                    '<div class="status-banner approved-all">🎉 所有審批節點已通過！<br><small>請理性消費～</small></div>';
+                else if (currentApplication.status === 'rejected') {
+                    const rn = currentApplication.nodes.find(n => n.result === 'reject');
+                    b.innerHTML =
+                        `<div class="status-banner rejected-stop">🚫 已被「${rn?.role_name||'未知'}」駁回<br><small>請參考意見調整後重新提交</small></div>`;
+                } else {
+                    const nn = currentApplication.nodes[currentApplication.current_node_index];
+                    b.innerHTML =
+                        `<div class="status-banner in-progress">⏳ 審批進行中 · 下一步：${nn?.role_name||'完成'}</div>`;
+                }
+            }
+
+            // ===== 決策顧問的審批邏輯 (核心新增) =====
+            function decisionAdvisorAnalysis(fd) {
+                const {
+                    gainAfterBuy,
+                    lossIfNotBuy,
+                    borrowAbility,
+                    favorDebt,
+                    favorDebtDetail,
+                    itemPrice,
+                    potentialValue,
+                    needType,
+                    monthlyIncome,
+                    currentSavings,
+                    purchaseReason,
+                    scoldRisk,
+                    usageConcern,
+                    dustRisk
+                } = fd;
+
+                const hasIncome = monthlyIncome && monthlyIncome > 0;
+                const hasSavings = currentSavings && currentSavings > 0;
+                const price = itemPrice || 0;
+
+                // 1. 收益評估
+                const gainLen = gainAfterBuy.length;
+                const gainRich = gainLen > 20;
+                const gainHasQuant = /[0-9]/.test(gainAfterBuy) && /[小時天月年%元錢]/.test(gainAfterBuy);
+                const gainScore = (gainRich ? 40 : 0) + (gainHasQuant ? 30 : 0) + (gainLen > 5 ? 10 : 0) + (potentialValue >=
+                    60 ? 20 : 0);
+
+                // 2. 損失評估
+                const lossLen = lossIfNotBuy.length;
+                const lossHasFomo = /錯過|失去|落後|後悔|跟不上|被淘汰/.test(lossIfNotBuy);
+                const lossHasReal = /痛點|問題|解決|必須|必要|影響/.test(lossIfNotBuy);
+                const lossScore = (lossLen > 15 ? 30 : 0) + (lossHasReal ? 40 : 0) + (lossHasFomo ? -20 : 0) + (lossLen > 5 ?
+                    10 : 0);
+
+                // 3. 借款能力
+                let borrowScore = 0;
+                if (borrowAbility === 'can') borrowScore = 40;
+                else if (borrowAbility === 'uncertain') borrowScore = 15;
+                else borrowScore = 0;
+                // 有儲蓄加分
+                if (hasSavings && currentSavings > price * 2) borrowScore += 20;
+                else if (hasSavings && currentSavings > price) borrowScore += 10;
+                if (hasIncome && monthlyIncome > price * 0.5) borrowScore += 10;
+
+                // 4. 人情債
+                let favorScore = 0;
+                if (favorDebt === 'no') favorScore = 30;
+                else if (favorDebt === 'maybe') favorScore = 10;
+                else { favorScore = 0;
+                    favorScore -= 10; } // yes 扣分
+                if (favorDebt === 'yes' && favorDebtDetail.length > 10) favorScore += 5; // 有具體計畫加分
+
+                // 5. 綜合風險
+                const needRisk = needType === 'necessary' ? 0 : (needType === 'mixed' ? 15 : 30);
+                const scoldRiskScore = scoldRisk === 'low' ? 0 : (scoldRisk === 'medium' ? 10 : 25);
+                const usageRisk = usageConcern === 'low' ? 0 : (usageConcern === 'medium' ? 10 : 25);
+                const dustRiskScore = dustRisk === 'low' ? 0 : (dustRisk === 'medium' ? 10 : 25);
+
+                const totalScore = gainScore + lossScore + borrowScore + favorScore - needRisk - scoldRiskScore -
+                    usageRisk - dustRiskScore;
+
+                // 判定
+                let result, risk_level, conditions;
+                let opinionParts = [];
+
+                // ---- 生成意見 ----
+                opinionParts.push(`🧠 【決策顧問綜合分析】\n`);
+                opinionParts.push(`📈 收益評估：${gainScore}/100`);
+                if (gainRich) opinionParts.push(`  ✓ 收益描述具體`);
+                if (gainHasQuant) opinionParts.push(`  ✓ 有量化指標`);
+                if (!gainRich && gainLen > 0) opinionParts.push(`  ⚠️ 收益較模糊，建議更具體量化`);
+                if (gainLen === 0) opinionParts.push(`  ❌ 未填寫收益，這是危險信號`);
+
+                opinionParts.push(`\n📉 損失評估：${lossScore}/100`);
+                if (lossHasReal) opinionParts.push(`  ✓ 損失基於真實需求`);
+                if (lossHasFomo) opinionParts.push(`  ⚠️ 含有「害怕錯過」(FOMO) 情緒，需冷靜`);
+                if (lossLen === 0) opinionParts.push(`  ❌ 未填寫損失，可能低估了不買的影響`);
+
+                opinionParts.push(`\n🚨 借款能力：${borrowScore}/100`);
+                if (borrowAbility === 'can') opinionParts.push(`  ✓ 有備用金/親友支援`);
+                else if (borrowAbility === 'uncertain') opinionParts.push(`  ⚠️ 借款能力不確定，風險較高`);
+                else opinionParts.push(`  ❌ 借款能力弱，緊急時可能陷入困境`);
+                if (hasSavings && currentSavings > price) opinionParts.push(`  ✓ 儲蓄足以覆蓋本次購買`);
+
+                opinionParts.push(`\n🤝 人情債：${favorScore}/100`);
+                if (favorDebt === 'no') opinionParts.push(`  ✓ 無需欠人情`);
+                else if (favorDebt === 'maybe') opinionParts.push(`  ⚠️ 可能需要借錢，有社交成本`);
+                else {
+                    opinionParts.push(`  ❌ 需要借錢，有明確人情債`);
+                    if (favorDebtDetail.length > 10) opinionParts.push(`  ✓ 有還款計畫: ${favorDebtDetail}`);
+                    else opinionParts.push(`  ❌ 無具體還款計畫，風險高`);
+                }
+
+                opinionParts.push(`\n📊 綜合決策分數：${totalScore}/100`);
+
+                // 結果判定
+                if (totalScore >= 65) {
+                    result = 'approve';
+                    risk_level = 'low';
+                    opinionParts.push(`\n✅ 結論：建議購買。各項評估良好，收益明確，風險可控。`);
+                    conditions = null;
+                } else if (totalScore >= 45) {
+                    result = 'conditional';
+                    risk_level = 'medium';
+                    opinionParts.push(`\n⚠️ 結論：有條件通過。建議先釐清以下事項再決定。`);
+                    let conds = [];
+                    if (gainScore < 50) conds.push('進一步具體化收益（量化時間/金錢）');
+                    if (lossHasFomo) conds.push('冷靜24小時，確認不是FOMO驅動');
+                    if (borrowAbility !== 'can') conds.push('確保緊急備用金或借款來源');
+                    if (favorDebt !== 'no') conds.push('擬定還款計畫並與對方溝通');
+                    if (scoldRiskScore > 10) conds.push('先與受影響的家人/伴侶溝通');
+                    if (usageRisk > 10 || dustRiskScore > 10) conds.push('制定明確使用計畫，避免閒置');
+                    conditions = conds.join('；') || '建議重新審視購買動機與財務狀況';
+                } else {
+                    result = 'reject';
+                    risk_level = 'high';
+                    opinionParts.push(`\n❌ 結論：建議不要購買。綜合評估顯示風險過高。`);
+                    let reasons = [];
+                    if (gainScore < 30) reasons.push('收益不明確或難以量化');
+                    if (lossHasFomo && !lossHasReal) reasons.push('損失主要是FOMO，非真實需求');
+                    if (borrowAbility === 'cannot') reasons.push('借款能力不足，緊急時無支援');
+                    if (favorDebt === 'yes') reasons.push('需欠人情債，社交成本高');
+                    if (needRisk > 20) reasons.push('偏向「想要」而非「必要」');
+                    if (scoldRiskScore > 20 || usageRisk > 20 || dustRiskScore > 20) reasons.push('使用/關係風險高');
+                    conditions = `主要風險：${reasons.join('、')}。建議暫緩，或先尋求平替方案。`;
+                }
+
+                return {
+                    result,
+                    opinion: opinionParts.join('\n'),
+                    conditions,
+                    risk_level,
+                    detail: { gainScore, lossScore, borrowScore, favorScore, totalScore }
+                };
+            }
+
+            // ===== 原有 demoApproval 擴充 =====
+            function demoApproval(ni, fd) {
+                const roleId = currentApplication.nodes[ni].role_id;
+
+                // ---- 如果是決策顧問，使用新邏輯 ----
+                if (roleId === 'decision') {
+                    return decisionAdvisorAnalysis(fd);
+                }
+
+                // ---- 其他角色保持原有邏輯 (略作微調) ----
+                const price = fd.itemPrice,
+                    income = fd.monthlyIncome || 50000,
+                    baseExpense = fd.monthlyExpense || income * 0.6;
+                const existingInstallmentPayment = fd.existingInstallmentPayment || 0;
+                const expense = baseExpense + existingInstallmentPayment;
+                const savings = fd.currentSavings || income * 3,
+                    familySize = fd.familySize || 1,
+                    costPerDependent = fd.costPerDependent || 10000;
+                const totalFamilyCost = familySize * costPerDependent;
+                const disposableIncome = income - expense;
+                const priceToIncome = income > 0 ? price / income : 999,
+                    priceToSavings = savings > 0 ? price / savings : 999;
+                const considerInstallment = fd.considerInstallment,
+                    ii = fd.installmentInfo;
+                const hasHighPressure = fd.highPressureTactics && fd.highPressureTactics.length > 0;
+                const reason = (fd.purchaseReason || '').toLowerCase();
+                const impulsiveWords = ['限時', '只剩', '馬上', '不買會後悔', '保證', '月入', '投資', '獲利', '獨家', '快搶'];
+                const potentialValue = fd.potentialValue || 50,
+                    comfortRatio = fd.comfortRatio,
+                    hasDailyCostTactic = fd.hasDailyCostTactic;
+                const needLabel = { want: '想要', mixed: '混合', necessary: '必要' } [fd.needType] || '混合';
+                const riskLabel = { low: '低', medium: '中', high: '高' };
+                const regretScore = (fd.needType === 'want' ? 25 : (fd.needType === 'mixed' ? 10 : 0)) + (fd
+                    .hasAlternative === 'yes' ? 20 : (fd.hasAlternative === 'partial' ? 10 : 0)) + (fd.usageConcern ===
+                    'high' ? 25 : (fd.usageConcern === 'medium' ? 10 : 0)) + (fd.dustRisk === 'high' ? 25 : (fd
+                    .dustRisk === 'medium' ? 10 : 0)) + (fd.scoldRisk === 'high' ? 15 : (fd.scoldRisk === 'medium' ?
+                    5 : 0));
+                let mpti = 999,
+                    tcts = 999;
+                if (ii) { mpti = income > 0 ? ii.monthlyPayment / income : 999;
+                    tcts = savings > 0 ? ii.totalCost / savings : 999; }
+                const newInstallmentPayment = considerInstallment && ii ? ii.monthlyPayment : 0;
+                const totalInstallmentPayment = existingInstallmentPayment + newInstallmentPayment;
+                const installmentBurdenRatio = income > 0 ? totalInstallmentPayment / income : 999;
+
+                const demoResponses = {
+                    purchasing: {
+                        result: (() => { if (fd.hasAlternative === 'yes' && fd.needType !== 'necessary') return
+                                'conditional';
+                            const at = potentialValue >= 70 ? 0.4 : (potentialValue >= 40 ? 0.3 : 0.2);
+                            if (priceToIncome < at * 0.5) return 'approve';
+                            if (priceToIncome < at) return 'conditional';
+                            if (considerInstallment && mpti < 0.2) return 'conditional';
+                            return 'reject'; })(),
+                        opinion: (() => {
+                            let b =
+                                `【演示模式-採購審批】\n「${fd.itemName}」價格 ${price.toLocaleString()} 元。\n需求類型：${needLabel}。`;
+                            if (fd.hasAlternative === 'yes') b +=
+                                `\n已有可接受平替：${fd.alternativeDesc||'未填寫細節'}。建議先用平替驗證需求。`;
+                            else if (fd.hasAlternative === 'partial') b +=
+                                `\n存在部分平替：${fd.alternativeDesc||'未填寫細節'}。`;
+                            const vn = potentialValue >= 70 ?
+                                `\n📈 潛在價值 ${potentialValue}/100，高回報投資，可放寬標準。` :
+                                potentialValue >= 40 ? `\n📈 潛在價值 ${potentialValue}/100。` :
+                                `\n📉 潛在價值 ${potentialValue}/100，偏低。`;
+                            if (fd.hasAlternative === 'yes' && fd.needType !== 'necessary') return b + vn +
+                                '\n先執行平替方案 7-14 天，再重新申請。有條件通過。';
+                            if (priceToIncome < 0.15 || (potentialValue >= 70 && priceToIncome < 0.3)) return b +
+                                vn + '\n價格合理，通過。';
+                            if (priceToIncome < 0.3 || (potentialValue >= 70 && priceToIncome < 0.4)) return b +
+                                vn + `\n佔月收入 ${(priceToIncome*100).toFixed(0)}%。有條件通過。`;
+                            if (considerInstallment && ii) return b + vn +
+                                `\n分期後每月 ${ii.monthlyPayment.toLocaleString()} 元。有條件通過。`;
+                            return b + vn + '\n超出預算，駁回。';
+                        })(),
+                        conditions: fd.hasAlternative === 'yes' ? '先使用平替方案並記錄使用頻率，再重新評估。' : (considerInstallment &&
+                            ii ? `每月還款 ${ii.monthlyPayment.toLocaleString()} 元` : null),
+                        risk_level: fd.hasAlternative === 'yes' ? 'medium' : (priceToIncome < 0.2 ? 'low' : (
+                            priceToIncome < 0.5 ? 'medium' : 'high'))
+                    },
+                    finance: {
+                        result: (() => { if (fd.isEmergencyFundLow) return 'reject'; if (
+                                installmentBurdenRatio > 0.35) return 'reject'; if (considerInstallment &&
+                                ii) { if (mpti < 0.15 && installmentBurdenRatio < 0.25) return 'approve'; if (
+                                    installmentBurdenRatio < 0.35) return 'conditional'; return 'reject'; }
+                            if (priceToSavings < 0.1 && priceToIncome < 0.2) return 'approve'; if (
+                                priceToSavings < 0.3) return 'conditional'; return 'reject'; })(),
+                        opinion: (() => {
+                            let b = `【演示模式-財務審批】\n`;
+                            if (fd.emergencyFundRequired !== null) {
+                                b +=
+                                    `緊急預備金門檻（月收入 × 6）：${fd.emergencyFundRequired.toLocaleString()} 元；目前儲蓄：${(fd.currentSavings||0).toLocaleString()} 元。\n`;
+                                if (fd.isEmergencyFundLow) return b +
+                                    `❌ 水位不足，尚缺 ${fd.emergencyFundGap.toLocaleString()} 元。先補足緊急預備金，再評估購買；建議建立自動儲蓄、降低非必要支出，或改申請 0 元替代方案。`;
+                                else b += '✅ 緊急預備金水位達標。\n';
+                            }
+                            if (existingInstallmentPayment > 0) b +=
+                                `既有分期每月 ${existingInstallmentPayment.toLocaleString()} 元${fd.existingInstallmentDesc?`（${fd.existingInstallmentDesc}）`:''}。\n`;
+                            if (comfortRatio && comfortRatio > 1) b +=
+                                `🧘 價格是心理預算的 ${comfortRatio.toFixed(1)} 倍。\n`;
+                            if (totalInstallmentPayment > 0) b +=
+                                `分期總負擔：既有 ${existingInstallmentPayment.toLocaleString()} 元 + 本次 ${newInstallmentPayment.toLocaleString()} 元 = 每月 ${totalInstallmentPayment.toLocaleString()} 元，佔月收入 ${(installmentBurdenRatio*100).toFixed(0)}%。\n`;
+                            if (installmentBurdenRatio > 0.35) return b +
+                                '❌ 分期負擔超過月收入 35%，容易形成現金流壓力，駁回。';
+                            if (considerInstallment && ii) {
+                                b += `本次分期：${ii.months}期，每月 ${ii.monthlyPayment.toLocaleString()} 元。`;
+                                if (mpti < 0.15 && installmentBurdenRatio < 0.25) return b + '\n壓力低，通過。';
+                                return b + '\n需確認既有分期不再新增，且提前還款優先。有條件通過。';
+                            }
+                            b += `本次支出 ${price.toLocaleString()} 元。`;
+                            if (priceToSavings < 0.1) return b + '財務穩健，通過。';
+                            return b + '建議先儲蓄，駁回。';
+                        })(),
+                        conditions: fd.isEmergencyFundLow ?
+                            `先存到緊急預備金 ${fd.emergencyFundRequired.toLocaleString()} 元後再提交；目前缺口 ${fd.emergencyFundGap.toLocaleString()} 元。` :
+                            (installmentBurdenRatio > 0.25 ? '分期總負擔偏高，建議先還清既有分期或降低本次金額。' : (comfortRatio &&
+                                comfortRatio > 2 ? '建議儲蓄至心理預算2倍以上再購買' : null)),
+                        risk_level: (fd.isEmergencyFundLow || installmentBurdenRatio > 0.35) ? 'high' : (
+                            installmentBurdenRatio > 0.25 || priceToSavings >= 0.3 ? 'medium' : 'low')
+                    },
+                    needs: {
+                        result: (() => { if (regretScore >= 60) return 'reject'; if (fd.needType ===
+                                'necessary' && potentialValue >= 40 && regretScore < 40) return 'approve'; if (
+                                potentialValue >= 70 && regretScore < 45) return 'approve'; if (fd
+                                .urgency === 'high' && fd.needType === 'necessary') return 'approve'; if (
+                                fd.urgency === 'medium' || potentialValue >= 40 || regretScore < 60)
+                                return 'conditional'; return 'reject'; })(),
+                        opinion: (() => {
+                            let b =
+                                `【演示模式-需求評估】\n需求類型：${needLabel}；潛在價值 ${potentialValue}/100；後悔風險 ${regretScore}/100。\n`;
+                            b +=
+                                `被罵風險：${riskLabel[fd.scoldRisk]||'低'}；用不到風險：${riskLabel[fd.usageConcern]||'低'}；生灰風險：${riskLabel[fd.dustRisk]||'低'}。\n`;
+                            if (fd.swotPositive || fd.swotNegative) b += `SWOT摘要：\n優勢/機會：${fd.swotPositive||'未填'}\n劣勢/威脅：${fd.swotNegative||'未填'}\n`;
+                            if (fd.hasAlternative === 'yes') b += `已有平替：${fd.alternativeDesc||'未填寫細節'}。\n`;
+                            if (regretScore >= 60) return b +
+                                '❌ 想要成分、閒置風險或平替因素過強，駁回。建議先冷靜 30 天，並用平替驗證需求。';
+                            if (fd.needType === 'necessary' && potentialValue >= 40 && regretScore < 40)
+                                return b + '✅ 必要性明確，且後悔風險可控。通過。';
+                            if (potentialValue >= 70 && regretScore < 45) return b +
+                                '✅ 潛在價值高，後悔風險未過線。通過。';
+                            return b + '⚠️ 不是明確駁回，但需要冷靜期與使用計畫。有條件通過。';
+                        })(),
+                        conditions: regretScore >= 45 ?
+                            '建議等待14-30天冷靜期，列出每週使用場景，並先試平替方案。' : (potentialValue < 70 ? '建議等待14-30天冷靜期' :
+                                null),
+                        risk_level: regretScore >= 60 ? 'high' : (regretScore >= 35 ? 'medium' : 'low')
+                    },
+                    family: {
+                        result: (() => {
+                            const monthlyImpact = considerInstallment && ii ? ii.monthlyPayment : price;
+                            const remainingAfterPurchase = disposableIncome - monthlyImpact;
+                            const remainingPerPerson = remainingAfterPurchase / familySize;
+                            const ratioToUse = considerInstallment && ii ? mpti : priceToIncome;
+                            if (fd.scoldRisk === 'high' && fd.needType !== 'necessary') return 'reject';
+                            if (remainingPerPerson >= costPerDependent * 0.8 && ratioToUse < 0.1)
+                                return 'approve';
+                            if (remainingPerPerson >= costPerDependent * 0.5 && ratioToUse < 0.25)
+                                return 'conditional';
+                            return 'reject';
+                        })(),
+                        opinion: (() => {
+                            const monthlyImpact = considerInstallment && ii ? ii.monthlyPayment : price;
+                            const remainingAfterPurchase = disposableIncome - monthlyImpact;
+                            const remainingPerPerson = remainingAfterPurchase / familySize;
+                            let b =
+                                `【演示模式-家庭支柱】\n家庭負擔 ${familySize} 人，每人扶養費 ${costPerDependent.toLocaleString()} 元，月總負擔約 ${totalFamilyCost.toLocaleString()} 元。\n月收入 ${income.toLocaleString()} 元，固定支出 ${baseExpense.toLocaleString()} 元，既有分期 ${existingInstallmentPayment.toLocaleString()} 元，可支配 ${disposableIncome.toLocaleString()} 元。\n家庭/伴侶/同住者質疑風險：${riskLabel[fd.scoldRisk]||'低'}。\n`;
+                            if (considerInstallment && ii) b +=
+                                `本次分期每月額外支出 ${ii.monthlyPayment.toLocaleString()} 元。\n`;
+                            b += `購買後剩餘 ${remainingAfterPurchase.toLocaleString()} 元，每人約 ${remainingPerPerson.toLocaleString()} 元/月。\n`;
+                            if (fd.scoldRisk === 'high' && fd.needType !== 'necessary') return b +
+                                '❌ 關係成本過高，且不是必要品。建議先取得共識或降級為平替方案。';
+                            if (remainingPerPerson >= costPerDependent * 0.8) return b +
+                                `✅ 仍可維持基本生活水準80%以上，影響可控。通過。`;
+                            if (remainingPerPerson >= costPerDependent * 0.5) return b +
+                                `⚠️ 每人剩餘降至基本生活費的 ${(remainingPerPerson/costPerDependent*100).toFixed(0)}%。有條件通過。`;
+                            return b +
+                                `❌ 每人剩餘僅 ${remainingPerPerson.toLocaleString()} 元，低於基本生活費一半。駁回。`;
+                        })(),
+                        conditions: (() => {
+                            const monthlyImpact = considerInstallment && ii ? ii.monthlyPayment : price;
+                            const remainingAfterPurchase = disposableIncome - monthlyImpact;
+                            const remainingPerPerson = remainingAfterPurchase / familySize;
+                            if (fd.scoldRisk === 'high') return '先和受影響的人溝通，取得共識後再提交。';
+                            if (remainingPerPerson < costPerDependent * 0.8)
+                                return `請確保家庭緊急備用金充足（至少 ${familySize*costPerDependent*6} 元）`;
+                            return null;
+                        })(),
+                        risk_level: (() => {
+                            const monthlyImpact = considerInstallment && ii ? ii.monthlyPayment : price;
+                            const remainingAfterPurchase = disposableIncome - monthlyImpact;
+                            const remainingPerPerson = remainingAfterPurchase / familySize;
+                            if (fd.scoldRisk === 'high') return 'high';
+                            if (remainingPerPerson >= costPerDependent * 0.8) return 'low';
+                            if (remainingPerPerson >= costPerDependent * 0.5) return 'medium';
+                            return 'high';
+                        })()
+                    },
+                    antifraud: {
+                        result: (() => { if (hasHighPressure) return 'reject'; if (hasDailyCostTactic)
+                                return 'reject'; if (impulsiveWords.some(w => reason.includes(w)))
+                                return 'reject'; if (considerInstallment && ii && ii.annualRate > 15)
+                                return 'reject'; return 'approve'; })(),
+                        opinion: (() => {
+                            if (hasDailyCostTactic && fd.dailyCostBreakdown) {
+                                const db = fd.dailyCostBreakdown;
+                                return `【演示模式-防詐分析】\n🚨 賣家使用「每天才XX元」話術！\n實際拆解：每天 ${db.dailyCost.toLocaleString()} 元 → ${db.isInstallment?`每期/月 ${db.monthlyCost.toLocaleString()} 元 → 一年內 ${db.yearlyCost.toLocaleString()} 元 → 商品總成本 ${db.totalCost.toLocaleString()} 元`:`本次總價 ${db.totalCost.toLocaleString()} 元`}。\n這是心理錨定手法，用小數字掩蓋總價與現金流壓力。❌ 駁回。`;
+                            }
+                            if (hasHighPressure) return `【演示模式-防詐分析】\n推銷手段：${fd.highPressureTactics.join('、')}。高壓銷售。❌ 駁回。`;
+                            if (considerInstallment && ii && ii.annualRate > 15) return `【演示模式-防詐分析】\n⚠️ 分期年利率 ${ii.annualRate}%，過高！❌ 駁回。`;
+                            const found = impulsiveWords.find(w => reason.includes(w));
+                            if (found) return `【演示模式-防詐分析】\n出現「${found}」衝動關鍵詞。❌ 駁回。`;
+                            return `【演示模式-防詐分析】\n未發現明顯詐騙或衝動消費跡象。✅ 通過。`;
+                        })(),
+                        conditions: hasDailyCostTactic ?
+                            '請以商品總價、每期現金流與一年內支出為判斷基準，勿被每日小額話術迷惑' : null,
+                        risk_level: (hasHighPressure || hasDailyCostTactic) ? 'high' : 'low'
+                    }
+                };
+                return demoResponses[roleId] || { result: 'approve', opinion: '通過', conditions: null,
+                risk_level: 'low' };
+            }
+
+            // ---- 審批流程控制 ----
+            async function triggerNextApproval() {
+                if (isProcessing || !currentApplication || currentApplication.status !== 'in_progress') return;
+                const ni = currentApplication.current_node_index;
+                if (ni >= currentApplication.nodes.length) return;
+                await processApprovalNode(ni);
+                renderAll();
+                renderHistory();
+                $('approvalView').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            async function triggerAllApprovals() {
+                if (isProcessing || !currentApplication || currentApplication.status !== 'in_progress') return;
+                let ni = currentApplication.current_node_index;
+                while (ni < currentApplication.nodes.length && currentApplication.status === 'in_progress') {
+                    await processApprovalNode(ni);
+                    renderAll();
+                    if (currentApplication.status === 'rejected') break;
+                    ni = currentApplication.current_node_index;
+                }
+                renderHistory();
+                $('approvalView').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            async function processApprovalNode(ni) {
+                if (isProcessing) return;
+                isProcessing = true;
+                renderApprovalActions();
+                $('loadingArea').innerHTML =
+                    `<div class="loading-overlay"><span class="spinner"></span> AI 正在以「${currentApplication.nodes[ni].role_name}」身份分析中...</div>`;
+                try {
+                    await sleep(600 + Math.random() * 800);
+                    const r = demoApproval(ni, currentApplication.form_data);
+                    updateApplicationNode(currentApplication.id, ni, {
+                        status: 'completed',
+                        result: r.result,
+                        opinion: r.opinion,
+                        conditions: r.conditions || null,
+                        risk_level: r.risk_level || 'medium'
+                    });
+                    const u = applications.find(a => a.id === currentApplication.id);
+                    if (u) currentApplication = u;
+                    $('loadingArea').innerHTML = '';
+                } catch (err) {
+                    console.error(err);
+                    $('loadingArea').innerHTML = '<p style="color:#ef4444;">❌ 審批失敗</p>';
+                    showToast('❌ 審批失敗');
+                } finally {
+                    isProcessing = false;
+                    renderApprovalActions();
+                }
+            }
+
+            function finalizeApproval() {
+                if (!currentApplication || currentApplication.status !== 'in_progress') return;
+                const a = applications.find(a => a.id === currentApplication.id);
+                if (a) { a.status = 'approved';
+                    saveApplications(); }
+                currentApplication.status = 'approved';
+                renderAll();
+                renderHistory();
+                showToast('🎉 審批完成！');
+            }
+
+            function resubmitApplication() {
+                if (!currentApplication) return;
+                const fd = currentApplication.form_data;
+                $('itemName').value = fd.itemName || '';
+                $('itemPrice').value = fd.itemPrice || '';
+                $('urgency').value = fd.urgency || '';
+                $('purchaseReason').value = fd.purchaseReason || '';
+                // 決策評估
+                $('gainAfterBuy').value = fd.gainAfterBuy || '';
+                $('lossIfNotBuy').value = fd.lossIfNotBuy || '';
+                $('borrowAbility').value = fd.borrowAbility || 'uncertain';
+                $('favorDebt').value = fd.favorDebt || 'no';
+                $('favorDebtDetail').value = fd.favorDebtDetail || '';
+                toggleFavorDebtDetail();
+
+                $('needType').value = fd.needType || 'mixed';
+                $('hasAlternative').value = fd.hasAlternative || 'unknown';
+                $('alternativeDesc').value = fd.alternativeDesc || '';
+                $('scoldRisk').value = fd.scoldRisk || 'low';
+                $('usageConcern').value = fd.usageConcern || 'low';
+                $('dustRisk').value = fd.dustRisk || 'low';
+                $('swotPositive').value = fd.swotPositive || '';
+                $('swotNegative').value = fd.swotNegative || '';
+                $('potentialValue').value = fd.potentialValue || 50;
+                updateValueDisplay();
+                $('comfortBudget').value = fd.comfortBudget || '';
+                updateComfortBudgetHint();
+                $('considerInstallment').checked = fd.considerInstallment || false;
+                if (fd.considerInstallment && fd.installmentInfo) {
+                    $('installmentMonths').value = fd.installmentInfo.months || 6;
+                    $('installmentRate').value = fd.installmentInfo.annualRate || 5;
+                    $('installmentFee').value = fd.installmentInfo.fee || 0;
+                }
+                toggleInstallmentDetails();
+                document.querySelectorAll('#salesTactics input[type="checkbox"]').forEach(cb => cb.checked = false);
+                if (fd.highPressureTactics) fd.highPressureTactics.forEach(t => {
+                    const cb = document.querySelector(`#salesTactics input[value="${t}"]`);
+                    if (cb) cb.checked = true;
+                });
+                checkDailyCostTactic();
+                $('monthlyIncome').value = fd.monthlyIncome || '';
+                $('familySize').value = fd.familySize || 1;
+                $('costPerDependent').value = fd.costPerDependent || 10000;
+                $('monthlyExpense').value = fd.monthlyExpense || '';
+                $('currentSavings').value = fd.currentSavings || '';
+                $('existingInstallmentPayment').value = fd.existingInstallmentPayment || '';
+                $('existingInstallmentDesc').value = fd.existingInstallmentDesc || '';
+                updateEmergencyFundHint();
+                applications = applications.filter(a => a.id !== currentApplication.id);
+                saveApplications();
+                currentApplication = null;
+                showNewApplicationForm();
+                renderHistory();
+                $('newApplicationCard').scrollIntoView({ behavior: 'smooth' });
+                showToast('📝 請修改後重新提交');
+            }
+
+            function newApplication() {
+                currentApplication = null;
+                ['itemName', 'itemPrice', 'urgency', 'purchaseReason', 'alternativeDesc', 'swotPositive', 'swotNegative',
+                    'comfortBudget', 'monthlyIncome', 'monthlyExpense', 'currentSavings', 'existingInstallmentPayment',
+                    'existingInstallmentDesc', 'otherTacticDesc', 'installmentRate', 'installmentFee',
+                    'gainAfterBuy', 'lossIfNotBuy', 'favorDebtDetail'
+                ].forEach(id => { if ($(id)) $(id).value = ''; });
+                $('needType').value = 'mixed';
+                $('hasAlternative').value = 'unknown';
+                $('scoldRisk').value = 'low';
+                $('usageConcern').value = 'low';
+                $('dustRisk').value = 'low';
+                $('potentialValue').value = 50;
+                updateValueDisplay();
+                $('considerInstallment').checked = false;
+                $('familySize').value = '1';
+                $('costPerDependent').value = '10000';
+                $('installmentMonths').value = '6';
+                $('installmentRate').value = '5';
+                $('installmentFee').value = '0';
+                $('borrowAbility').value = 'uncertain';
+                $('favorDebt').value = 'no';
+                toggleFavorDebtDetail();
+                $('installmentDetails').classList.remove('show');
+                $('installmentSummary').innerHTML = '';
+                $('comfortBudgetHint').classList.remove('show');
+                $('emergencyFundHint').classList.remove('show');
+                $('tacticBreakdown').classList.remove('show');
+                document.querySelectorAll('#salesTactics input[type="checkbox"]').forEach(cb => cb.checked = false);
+                showNewApplicationForm();
+                renderHistory();
+                $('newApplicationCard').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            // ---- 歷史記錄 ----
+            function renderHistory() {
+                const c = $('historyList'),
+                    ce = $('historyCount'),
+                    cb = $('clearHistoryBtn');
+                ce.textContent = `${applications.length} 筆`;
+                cb.disabled = applications.length === 0;
+                if (!applications.length) { c.innerHTML =
+                        '<p style="text-align:center;color:#94a3b8;padding:20px;">尚無申請記錄</p>'; return; }
+                let h = '';
+                applications.forEach(a => {
+                    const dc = a.status === 'approved' ? 'dot-approved' : a.status === 'rejected' ?
+                        'dot-rejected' : 'dot-pending';
+                    const st = a.status === 'approved' ? '已批准' : a.status === 'rejected' ? '已駁回' : '審批中';
+                    const badges = [];
+                    if (a.form_data.considerInstallment) badges.push('💳');
+                    if (a.form_data.potentialValue >= 70) badges.push('📈');
+                    if (a.form_data.hasDailyCostTactic) badges.push('🚨');
+                    if (a.form_data.hasAlternative === 'yes') badges.push('🔁');
+                    if (a.form_data.needType === 'want') badges.push('💭');
+                    if (a.form_data.dustRisk === 'high' || a.form_data.usageConcern === 'high') badges.push('🧊');
+                    if (a.form_data.scoldRisk === 'high') badges.push('🏠');
+                    // 決策顧問標記
+                    const decisionNode = a.nodes.find(n => n.role_id === 'decision');
+                    if (decisionNode && decisionNode.result === 'approve') badges.push('🧠✅');
+                    else if (decisionNode && decisionNode.result === 'reject') badges.push('🧠❌');
+                    else if (decisionNode && decisionNode.result === 'conditional') badges.push('🧠⚠️');
+
+                    h +=
+                        `<div class="history-item" onclick="viewApplication('${a.id}')"><span class="status-dot ${dc}"></span><div style="flex:1;"><strong>${escapeHtml(a.form_data.itemName)}</strong> <span style="color:#64748b;font-size:0.8rem;">- ${a.form_data.itemPrice.toLocaleString()} 元</span> ${badges.join(' ')}</div><span style="font-size:0.75rem;color:#94a3b8;">${formatTime(a.created_at)}</span><span style="font-size:0.75rem;font-weight:600;">${st}</span></div>`;
+                });
+                c.innerHTML = h;
+            }
+
+            function viewApplication(id) {
+                const a = applications.find(a => a.id === id);
+                if (!a) return;
+                currentApplication = a;
+                showApprovalView();
+                renderAll();
+                $('approvalView').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            function clearHistory() {
+                if (confirm('確定要清除所有申請記錄嗎？')) {
+                    applications = [];
+                    saveApplications();
+                    currentApplication = null;
+                    showNewApplicationForm();
+                    renderHistory();
+                    showToast('🗑️ 已清除');
+                }
+            }
+
+            // ---- 暴露全域 ----
+            window.submitApplication = submitApplication;
+            window.triggerNextApproval = triggerNextApproval;
+            window.triggerAllApprovals = triggerAllApprovals;
+            window.finalizeApproval = finalizeApproval;
+            window.resubmitApplication = resubmitApplication;
+            window.newApplication = newApplication;
+            window.viewApplication = viewApplication;
+            window.clearHistory = clearHistory;
+            window.updateInstallmentPreview = updateInstallmentPreview;
+            window.toggleInstallmentDetails = toggleInstallmentDetails;
+            window.updateValueDisplay = updateValueDisplay;
+            window.updateComfortBudgetHint = updateComfortBudgetHint;
+            window.updateEmergencyFundHint = updateEmergencyFundHint;
+            window.checkDailyCostTactic = checkDailyCostTactic;
+            window.toggleFavorDebtDetail = toggleFavorDebtDetail;
+
+            // ---- 初始化 ----
+            function init() {
+                loadApplications();
+                renderHistory();
+                updateValueDisplay();
+                toggleFavorDebtDetail();
+                const p = applications.find(a => a.status === 'in_progress');
+                if (p) { currentApplication = p;
+                    showApprovalView();
+                    renderAll(); } else showNewApplicationForm();
+                $('installmentDetails').classList.remove('show');
+                $('tacticBreakdown').classList.remove('show');
+                $('comfortBudgetHint').classList.remove('show');
+                $('emergencyFundHint').classList.remove('show');
+                console.log('🏛️ 個人OA審批系統 v4.0 (決策顧問版) 已就緒');
+            }
+            init();
+        })();
+    </script>
+</body>
+</html>
