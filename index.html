@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OA審批系統 · 完整角色分析 + 完整選項說明</title>
+    <title>OA審批系統 · 完整分析版</title>
     <style>
-        /* 全域樣式（與之前相同，此處省略重複，實際會包含所有樣式） */
+        /* ===== 全域樣式（與上一版相同，此處保留完整） ===== */
         :root {
             --bg: #f5f6f8;
             --card-bg: #ffffff;
@@ -68,6 +68,7 @@
         .badge-decision { background:#f3e8ff; color:#6b21a8; }
         .badge-feedback { background:#fce7f3; color:#9d174d; }
         .badge-extra { background:#fef9c3; color:#854d0e; }
+        .badge-friend { background:#ede9fe; color:#5b21b6; }
         .form-group { margin-bottom:14px; }
         .form-group label { display:block; font-weight:600; font-size:0.875rem; margin-bottom:5px; color:var(--text); }
         .form-group label .required { color:var(--danger); }
@@ -99,6 +100,7 @@
         .btn-warning { background:#fef3c7; color:#92400e; border:1.5px solid #fcd34d; }
         .btn-warning:hover { background:#fde68a; }
         .btn-sm { padding:6px 14px; font-size:0.8rem; border-radius:18px; }
+        .btn-xs { padding:2px 8px; font-size:0.65rem; border-radius:12px; }
         .btn:disabled { opacity:0.5; cursor:not-allowed; pointer-events:none; }
         .btn-group { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
         .toast {
@@ -144,7 +146,7 @@
         .status-banner.in-progress { background:#eef2ff; color:#3730a3; border:2px solid var(--primary); }
         .history-item {
             display:flex; align-items:center; gap:12px; padding:12px 16px;
-            border-radius:var(--radius-sm); cursor:pointer; transition:var(--transition);
+            border-radius:var(--radius-sm); cursor:default; transition:var(--transition);
             border:1px solid transparent; margin-bottom:6px;
         }
         .history-item:hover { background:#f8fafc; border-color:var(--border); }
@@ -152,6 +154,9 @@
         .dot-approved { background:var(--success); }
         .dot-rejected { background:var(--danger); }
         .dot-pending { background:#f59e0b; animation:pulse 1.5s infinite; }
+        .history-item .history-content { flex:1; cursor:pointer; }
+        .history-item .history-actions { display:flex; gap:6px; align-items:center; }
+        .history-item .history-actions .btn { font-size:0.7rem; padding:2px 8px; }
         .feedback-card { background:#fdf2f8; border:1.5px solid #fbcfe8; border-radius:var(--radius); }
         .feedback-card .card-header { border-bottom-color:#fbcfe8; }
         .feedback-card .card-header .badge { background:#fce7f3; color:#9d174d; }
@@ -165,6 +170,10 @@
         .extra-approver-select label { display:flex; align-items:center; gap:4px; font-weight:400; font-size:0.85rem; background:#f1f5f9; padding:4px 12px; border-radius:20px; cursor:pointer; }
         .extra-approver-select label input[type="checkbox"] { accent-color:var(--primary); width:auto; margin-right:4px; }
         .extra-approver-select label:hover { background:#e2e8f0; }
+        .extra-approver-select label.friend-tag { background:#ede9fe; border:1px solid #c4b5fd; }
+        .extra-approver-add { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; align-items:center; }
+        .extra-approver-add input { flex:1; min-width:150px; }
+        .extra-approver-add .btn { padding:6px 16px; }
         .step-circle.extra { background:#fbbf24; color:#78350f; }
         .step-circle.extra.active { background:#f59e0b; box-shadow:0 0 0 6px rgba(245,158,11,0.3); }
         .step-label.extra-label { color:#854d0e; }
@@ -244,7 +253,7 @@
 </head>
 <body>
 <div class="app-container">
-    <!-- 頂部導航（與之前相同） -->
+    <!-- 頂部導航 -->
     <nav class="top-nav">
         <div class="brand">🏛️ OA審批</div>
         <div class="nav-links">
@@ -296,7 +305,7 @@
                     <textarea id="purchaseReason" rows="3" placeholder="詳細說明你為什麼想買？賣家如何說服你？" required></textarea>
                 </div>
 
-                <!-- 決策評估區塊（所有選項都包含完整說明） -->
+                <!-- 決策評估區塊 -->
                 <div class="card decision-card" style="margin-bottom:16px;padding:18px;">
                     <div class="card-header" style="margin-bottom:10px;padding-bottom:10px;">
                         <span class="icon">🧠</span>
@@ -375,7 +384,7 @@
                     </div>
                 </div>
 
-                <!-- 需求真偽檢查（選項完整說明） -->
+                <!-- 需求真偽檢查 -->
                 <div class="form-row">
                     <div class="form-group">
                         <label>想要 / 必要</label>
@@ -550,6 +559,11 @@
                     <label>👥 指定額外審批人 <span class="optional">（選用）</span></label>
                     <p style="font-size:0.8rem;color:#64748b;margin-bottom:6px;">在所有AI審批完成後，這些用戶將依序進行人工審查。</p>
                     <div id="extraApproverCheckboxes" class="extra-approver-select"></div>
+                    <div class="extra-approver-add">
+                        <input type="text" id="newFriendInput" placeholder="輸入好友 Email 或姓名" class="form-control" style="flex:1;min-width:150px;">
+                        <button class="btn btn-sm btn-outline" onclick="addCustomFriend()">➕ 新增好友</button>
+                    </div>
+                    <div style="font-size:0.7rem;color:#94a3b8;margin-top:4px;">新增的好友會記錄下來，下次可直接選用</div>
                 </div>
 
                 <button type="button" class="btn btn-primary" style="width:100%;" onclick="submitApplication()">
@@ -634,7 +648,7 @@
     </div>
 </div>
 
-<!-- 模態框（與之前相同） -->
+<!-- 模態框 -->
 <div id="loginModal" class="modal-overlay" style="display:none;">
     <div class="modal-box">
         <h3>🔐 登入</h3>
@@ -692,6 +706,7 @@
         let currentApplication = null;
         let isProcessing = false;
         let manualApprovalContext = null;
+        let customFriends = [];
 
         const ROLES = [
             { id: 'self', name: '自己', icon: '👤' },
@@ -754,6 +769,11 @@
             try { feedbacks = JSON.parse(localStorage.getItem('oa_feedbacks') || '[]'); } catch(e){ feedbacks=[]; }
         }
         function saveFeedbacks() { localStorage.setItem('oa_feedbacks', JSON.stringify(feedbacks)); }
+
+        function loadCustomFriends() {
+            try { customFriends = JSON.parse(localStorage.getItem('oa_custom_friends') || '[]'); } catch(e){ customFriends=[]; }
+        }
+        function saveCustomFriends() { localStorage.setItem('oa_custom_friends', JSON.stringify(customFriends)); }
 
         function getCurrentUser() {
             const id = localStorage.getItem('oa_current_user');
@@ -1023,6 +1043,61 @@
             return Array.from(checks).map(cb => cb.value);
         }
 
+        // ===== 自訂好友新增 =====
+        function addCustomFriend() {
+            const input = $('newFriendInput');
+            const val = input.value.trim();
+            if (!val) { showToast('請輸入好友名稱或 Email'); return; }
+            const exists = customFriends.some(f => f.name === val || f.email === val);
+            if (exists) { showToast('該好友已存在'); return; }
+            const matchedUser = users.find(u => u.email === val || u.name === val);
+            const newFriend = {
+                id: 'cf_' + Date.now().toString(36),
+                name: matchedUser ? matchedUser.name : val,
+                email: matchedUser ? matchedUser.email : val,
+                isUser: !!matchedUser,
+                createdAt: new Date().toISOString()
+            };
+            customFriends.push(newFriend);
+            saveCustomFriends();
+            input.value = '';
+            showToast(`✅ 已新增好友：${newFriend.name}`);
+            renderExtraApproverCheckboxes();
+        }
+
+        // ===== 渲染額外審批人 =====
+        function renderExtraApproverCheckboxes() {
+            const container = $('extraApproverCheckboxes');
+            if (!container) return;
+            container.innerHTML = '';
+            const availableUsers = users.filter(u => !currentUser || u.id !== currentUser.id);
+            availableUsers.forEach(u => {
+                const label = document.createElement('label');
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.value = u.id;
+                label.appendChild(cb);
+                label.appendChild(document.createTextNode(`${u.name} (${u.email})`));
+                container.appendChild(label);
+            });
+            const existingIds = availableUsers.map(u => u.id);
+            const friendList = customFriends.filter(f => !existingIds.includes(f.id) && f.id !== currentUser?.id);
+            friendList.forEach(f => {
+                const label = document.createElement('label');
+                label.className = 'friend-tag';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.value = f.id;
+                label.appendChild(cb);
+                const displayName = f.isUser ? f.name : `⭐ ${f.name}`;
+                label.appendChild(document.createTextNode(`${displayName} ${f.isUser ? '' : '(自訂)'}`));
+                container.appendChild(label);
+            });
+            if (availableUsers.length === 0 && friendList.length === 0) {
+                container.innerHTML = '<span style="color:#94a3b8;font-size:0.8rem;">目前無其他用戶可指定，請新增好友</span>';
+            }
+        }
+
         // ===== 申請建立與更新 =====
         function createApplication(fd, applicantId) {
             let nodes = ROLES.map((r, i) => ({
@@ -1037,11 +1112,18 @@
                 processed_at: i === 0 ? new Date().toISOString() : null,
                 is_extra: false,
             }));
-            const extraUsers = users.filter(u => fd.extraApproverIds.includes(u.id));
+            const extraIds = fd.extraApproverIds || [];
+            const extraUsers = [];
+            users.filter(u => extraIds.includes(u.id)).forEach(u => {
+                extraUsers.push({ id: u.id, name: u.name, isCustom: false });
+            });
+            customFriends.filter(f => extraIds.includes(f.id)).forEach(f => {
+                extraUsers.push({ id: f.id, name: f.name, isCustom: true });
+            });
             extraUsers.forEach(u => {
                 nodes.push({
                     role_id: 'extra_' + u.id,
-                    role_name: u.name + ' (人工)',
+                    role_name: u.name + (u.isCustom ? ' (自訂好友)' : ' (人工)'),
                     role_icon: '🧑‍⚖️',
                     status: 'pending',
                     result: null,
@@ -1210,7 +1292,9 @@
             }
         }
 
-        // ===== 各角色詳細分析（完整恢復） =====
+        // ============================================================
+        // ===== 各角色詳細分析函數 (完整恢復) =====
+        // ============================================================
         function getPurchasingOpinion(fd) {
             const price = fd.itemPrice, income = fd.monthlyIncome || 50000;
             const priceToIncome = income > 0 ? price / income : 999;
@@ -1436,7 +1520,6 @@
         }
 
         function getDecisionOpinion(fd) {
-            // 決策顧問完整版（包含所有新維度）
             const {
                 gainAfterBuy, lossIfNotBuy, borrowAbility, favorDebt, favorDebtDetail,
                 itemPrice, potentialValue, needType, monthlyIncome, currentSavings,
@@ -1679,18 +1762,134 @@
             showToast('🎉 審批完成！');
         }
 
+        // ===== 修改並重新提交（保留原始填表紀錄） =====
         function resubmitApplication() {
-            if (!currentApplication) return;
-            showToast('請手動修改表單後重新提交');
-            newApplication();
-        }
-
-        function newApplication() {
+            if (!currentApplication) {
+                showToast('沒有可修改的申請');
+                return;
+            }
+            const fd = currentApplication.form_data;
+            // 1. 回填所有欄位
+            // 文字 / 數字 / textarea
+            document.getElementById('itemName').value = fd.itemName || '';
+            document.getElementById('itemPrice').value = fd.itemPrice || '';
+            document.getElementById('urgency').value = fd.urgency || '';
+            document.getElementById('purchaseReason').value = fd.purchaseReason || '';
+            document.getElementById('gainAfterBuy').value = fd.gainAfterBuy || '';
+            document.getElementById('lossIfNotBuy').value = fd.lossIfNotBuy || '';
+            document.getElementById('borrowAbility').value = fd.borrowAbility || 'uncertain';
+            document.getElementById('favorDebt').value = fd.favorDebt || 'no';
+            document.getElementById('favorDebtDetail').value = fd.favorDebtDetail || '';
+            toggleFavorDebtDetail();
+            document.getElementById('weeklyUsageHours').value = fd.weeklyUsageHours || '';
+            document.getElementById('ongoingCost').value = fd.ongoingCost || '';
+            document.getElementById('longTermUse').value = fd.longTermUse || 'maybe';
+            document.getElementById('hasUnusedSimilar').value = fd.hasUnusedSimilar || 'no';
+            document.getElementById('willingUseExisting').value = fd.willingUseExisting || 'maybe';
+            document.getElementById('needType').value = fd.needType || 'mixed';
+            document.getElementById('hasAlternative').value = fd.hasAlternative || 'unknown';
+            document.getElementById('alternativeDesc').value = fd.alternativeDesc || '';
+            document.getElementById('scoldRisk').value = fd.scoldRisk || 'low';
+            document.getElementById('usageConcern').value = fd.usageConcern || 'low';
+            document.getElementById('dustRisk').value = fd.dustRisk || 'low';
+            document.getElementById('swotPositive').value = fd.swotPositive || '';
+            document.getElementById('swotNegative').value = fd.swotNegative || '';
+            document.getElementById('potentialValue').value = fd.potentialValue || 50;
+            updateValueDisplay();
+            document.getElementById('comfortBudget').value = fd.comfortBudget || '';
+            updateComfortBudgetHint();
+            // 分期
+            document.getElementById('considerInstallment').checked = fd.considerInstallment || false;
+            if (fd.considerInstallment && fd.installmentInfo) {
+                document.getElementById('installmentMonths').value = fd.installmentInfo.months || 6;
+                document.getElementById('installmentRate').value = fd.installmentInfo.annualRate || 5;
+                document.getElementById('installmentFee').value = fd.installmentInfo.fee || 0;
+            } else {
+                document.getElementById('installmentMonths').value = 6;
+                document.getElementById('installmentRate').value = 5;
+                document.getElementById('installmentFee').value = 0;
+            }
+            toggleInstallmentDetails();
+            // 推銷手段
+            document.querySelectorAll('#salesTactics input[type="checkbox"]').forEach(cb => cb.checked = false);
+            if (fd.highPressureTactics) {
+                fd.highPressureTactics.forEach(t => {
+                    const cb = document.querySelector(`#salesTactics input[value="${t}"]`);
+                    if (cb) cb.checked = true;
+                });
+                const other = fd.highPressureTactics.find(t => t.startsWith('其他壓力：'));
+                if (other) {
+                    document.getElementById('otherTacticDesc').value = other.replace('其他壓力：', '');
+                }
+            }
+            checkDailyCostTactic();
+            // 財務
+            document.getElementById('monthlyIncome').value = fd.monthlyIncome || '';
+            document.getElementById('familySize').value = fd.familySize || 1;
+            document.getElementById('costPerDependent').value = fd.costPerDependent || 10000;
+            document.getElementById('monthlyExpense').value = fd.monthlyExpense || '';
+            document.getElementById('currentSavings').value = fd.currentSavings || '';
+            document.getElementById('existingInstallmentPayment').value = fd.existingInstallmentPayment || '';
+            document.getElementById('existingInstallmentDesc').value = fd.existingInstallmentDesc || '';
+            updateEmergencyFundHint();
+            // 額外審批人勾選
+            const extraIds = fd.extraApproverIds || [];
+            document.querySelectorAll('#extraApproverCheckboxes input[type="checkbox"]').forEach(cb => {
+                cb.checked = extraIds.includes(cb.value);
+            });
+            // 2. 刪除原申請（因為要重新提交）
+            const idx = applications.findIndex(a => a.id === currentApplication.id);
+            if (idx !== -1) {
+                applications.splice(idx, 1);
+                saveApplications();
+            }
+            // 3. 切換到新建表單
             currentApplication = null;
             showNewApplicationForm();
             renderHistory();
             renderUserTasks();
-            $('newApplicationCard').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('newApplicationCard').scrollIntoView({ behavior: 'smooth' });
+            showToast('📝 請修改表單後重新提交（原始資料已帶入）');
+        }
+
+        // ===== 新建空白申請 =====
+        function newApplication() {
+            currentApplication = null;
+            // 清空所有欄位
+            const fields = ['itemName','itemPrice','urgency','purchaseReason','gainAfterBuy','lossIfNotBuy',
+                'favorDebtDetail','weeklyUsageHours','ongoingCost','alternativeDesc','swotPositive','swotNegative',
+                'comfortBudget','monthlyIncome','familySize','costPerDependent','monthlyExpense','currentSavings',
+                'existingInstallmentPayment','existingInstallmentDesc','otherTacticDesc','installmentRate','installmentFee'];
+            fields.forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = ''; });
+            // select 設為預設值
+            document.getElementById('borrowAbility').value = 'uncertain';
+            document.getElementById('favorDebt').value = 'no';
+            document.getElementById('longTermUse').value = 'maybe';
+            document.getElementById('hasUnusedSimilar').value = 'no';
+            document.getElementById('willingUseExisting').value = 'maybe';
+            document.getElementById('needType').value = 'mixed';
+            document.getElementById('hasAlternative').value = 'unknown';
+            document.getElementById('scoldRisk').value = 'low';
+            document.getElementById('usageConcern').value = 'low';
+            document.getElementById('dustRisk').value = 'low';
+            document.getElementById('potentialValue').value = 50;
+            updateValueDisplay();
+            document.getElementById('considerInstallment').checked = false;
+            document.getElementById('installmentMonths').value = 6;
+            document.getElementById('installmentRate').value = 5;
+            document.getElementById('installmentFee').value = 0;
+            toggleInstallmentDetails();
+            document.querySelectorAll('#salesTactics input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('#extraApproverCheckboxes input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.getElementById('otherTacticDesc').value = '';
+            document.getElementById('tacticBreakdown').classList.remove('show');
+            document.getElementById('comfortBudgetHint').classList.remove('show');
+            document.getElementById('emergencyFundHint').classList.remove('show');
+            showNewApplicationForm();
+            renderHistory();
+            renderUserTasks();
+            document.getElementById('newApplicationCard').scrollIntoView({ behavior: 'smooth' });
+            showToast('📋 已清空表單，請填寫新申請');
         }
 
         // ===== 人工審批 =====
@@ -1699,21 +1898,21 @@
             if (!app) return;
             manualApprovalContext = { appId, nodeIndex };
             const node = app.nodes[nodeIndex];
-            $('manualApprovalInfo').textContent = `請針對「${app.form_data.itemName}」進行審批 (${node.role_name})`;
-            $('manualResult').value = 'approve';
-            $('manualOpinion').value = '';
-            $('manualConditions').value = '';
-            $('manualApprovalModal').style.display = 'flex';
+            document.getElementById('manualApprovalInfo').textContent = `請針對「${app.form_data.itemName}」進行審批 (${node.role_name})`;
+            document.getElementById('manualResult').value = 'approve';
+            document.getElementById('manualOpinion').value = '';
+            document.getElementById('manualConditions').value = '';
+            document.getElementById('manualApprovalModal').style.display = 'flex';
         }
-        function closeManualModal() { $('manualApprovalModal').style.display = 'none'; manualApprovalContext = null; }
+        function closeManualModal() { document.getElementById('manualApprovalModal').style.display = 'none'; manualApprovalContext = null; }
         function submitManualApproval() {
             if (!manualApprovalContext) return;
             const { appId, nodeIndex } = manualApprovalContext;
             const app = applications.find(a => a.id === appId);
             if (!app) return;
-            const result = $('manualResult').value;
-            const opinion = ($('manualOpinion').value||'').trim() || '（無意見）';
-            const conditions = ($('manualConditions').value||'').trim() || null;
+            const result = document.getElementById('manualResult').value;
+            const opinion = (document.getElementById('manualOpinion').value||'').trim() || '（無意見）';
+            const conditions = (document.getElementById('manualConditions').value||'').trim() || null;
             updateApplicationNode(appId, nodeIndex, {
                 status: 'completed',
                 result: result,
@@ -1733,7 +1932,7 @@
 
         // ===== 用戶任務 =====
         function renderUserTasks() {
-            const area = $('userTaskArea');
+            const area = document.getElementById('userTaskArea');
             if (!currentUser) {
                 area.innerHTML = `<div class="card"><p style="color:#94a3b8;">請登入以查看您的待審批任務</p></div>`;
                 return;
@@ -1766,40 +1965,45 @@
             area.innerHTML = html;
         }
 
-        // ===== 額外審批人選項 =====
-        function renderExtraApproverCheckboxes() {
-            const container = $('extraApproverCheckboxes');
-            if (!container) return;
-            container.innerHTML = '';
-            const available = users.filter(u => !currentUser || u.id !== currentUser.id);
-            if (available.length === 0) {
-                container.innerHTML = '<span style="color:#94a3b8;font-size:0.8rem;">目前無其他用戶可指定</span>';
-                return;
-            }
-            available.forEach(u => {
-                const label = document.createElement('label');
-                const cb = document.createElement('input');
-                cb.type = 'checkbox';
-                cb.value = u.id;
-                label.appendChild(cb);
-                label.appendChild(document.createTextNode(`${u.name} (${u.email})`));
-                container.appendChild(label);
-            });
-        }
-
-        // ===== 歷史記錄 =====
+        // ===== 歷史記錄（含刪除） =====
         function renderHistory() {
-            const c = $('historyList'), ce = $('historyCount');
+            const c = document.getElementById('historyList'), ce = document.getElementById('historyCount');
             const myApps = currentUser ? applications.filter(a => a.applicantId === currentUser.id) : [];
             ce.textContent = `${myApps.length} 筆`;
             if (!myApps.length) { c.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:20px;">尚無申請記錄</p>'; return; }
             let h = '';
-            myApps.forEach(a => {
+            myApps.forEach((a) => {
                 const dc = a.status === 'approved' ? 'dot-approved' : a.status === 'rejected' ? 'dot-rejected' : 'dot-pending';
                 const st = a.status === 'approved' ? '已批准' : a.status === 'rejected' ? '已駁回' : '審批中';
-                h += `<div class="history-item" onclick="viewApplication('${a.id}')"><span class="status-dot ${dc}"></span><div style="flex:1;"><strong>${escapeHtml(a.form_data.itemName)}</strong> <span style="color:#64748b;font-size:0.8rem;">- ${a.form_data.itemPrice.toLocaleString()} 元</span></div><span style="font-size:0.75rem;color:#94a3b8;">${formatTime(a.created_at)}</span><span style="font-size:0.75rem;font-weight:600;">${st}</span></div>`;
+                const canDelete = a.status === 'approved';
+                h += `<div class="history-item">
+                    <span class="status-dot ${dc}"></span>
+                    <div class="history-content" onclick="viewApplication('${a.id}')">
+                        <strong>${escapeHtml(a.form_data.itemName)}</strong>
+                        <span style="color:#64748b;font-size:0.8rem;">- ${a.form_data.itemPrice.toLocaleString()} 元</span>
+                        <span style="font-size:0.7rem;color:#94a3b8;margin-left:8px;">${formatTime(a.created_at)}</span>
+                        <span style="font-size:0.75rem;font-weight:600;margin-left:8px;">${st}</span>
+                    </div>
+                    <div class="history-actions">
+                        ${canDelete ? `<button class="btn btn-sm btn-outline" onclick="deleteApplication('${a.id}')" style="color:#ef4444;border-color:#ef4444;">🗑️</button>` : ''}
+                    </div>
+                </div>`;
             });
             c.innerHTML = h;
+        }
+
+        function deleteApplication(appId) {
+            if (!confirm('確定要刪除這筆已批准的申請記錄嗎？')) return;
+            const idx = applications.findIndex(a => a.id === appId);
+            if (idx === -1) return;
+            applications.splice(idx, 1);
+            saveApplications();
+            if (currentApplication && currentApplication.id === appId) {
+                currentApplication = null;
+                showNewApplicationForm();
+            }
+            renderHistory();
+            showToast('🗑️ 已刪除申請記錄');
         }
 
         function viewApplication(id) {
@@ -1809,13 +2013,13 @@
             currentApplication = a;
             showApprovalView();
             renderAll();
-            $('approvalView').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('approvalView').scrollIntoView({ behavior: 'smooth' });
         }
 
         // ===== 反饋 =====
         function submitFeedback() {
-            const text = ($('feedbackInput').value||'').trim();
-            const rating = parseInt($('feedbackRating').value) || 3;
+            const text = (document.getElementById('feedbackInput').value||'').trim();
+            const rating = parseInt(document.getElementById('feedbackRating').value) || 3;
             if (!text) { showToast('請填寫反饋內容'); return; }
             const fb = {
                 id: 'FB-' + Date.now().toString(36).toUpperCase(),
@@ -1827,14 +2031,14 @@
             };
             feedbacks.unshift(fb);
             saveFeedbacks();
-            $('feedbackInput').value = '';
+            document.getElementById('feedbackInput').value = '';
             renderFeedbacks();
             showToast('✅ 感謝你的反饋！');
             if (currentView === 'back') renderAdminPanel();
         }
 
         function renderFeedbacks() {
-            const container = $('feedbackList');
+            const container = document.getElementById('feedbackList');
             if (!feedbacks.length) { container.innerHTML = '<div class="feedback-empty">尚無反饋</div>'; return; }
             let h = '';
             feedbacks.slice(0, 10).forEach(f => {
@@ -1846,7 +2050,7 @@
 
         // ===== 後台管理 =====
         function renderAdminPanel() {
-            const container = $('adminContent');
+            const container = document.getElementById('adminContent');
             if (!currentUser || currentUser.role !== 'admin') {
                 container.innerHTML = `<p style="color:#94a3b8;">🔒 此頁面僅限管理員存取。請以管理員帳號登入。</p>`;
                 return;
@@ -1877,6 +2081,7 @@
             loadUsers();
             loadApplications();
             loadFeedbacks();
+            loadCustomFriends();
             currentUser = getCurrentUser();
             updateUIAfterAuth();
             renderExtraApproverCheckboxes();
@@ -1906,6 +2111,7 @@
             window.resubmitApplication = resubmitApplication;
             window.newApplication = newApplication;
             window.viewApplication = viewApplication;
+            window.deleteApplication = deleteApplication;
             window.openManualApproval = openManualApproval;
             window.closeManualModal = closeManualModal;
             window.submitManualApproval = submitManualApproval;
@@ -1917,7 +2123,8 @@
             window.toggleFavorDebtDetail = toggleFavorDebtDetail;
             window.toggleInstallmentDetails = toggleInstallmentDetails;
             window.updateInstallmentPreview = updateInstallmentPreview;
-            console.log('🏛️ OA系統 完整角色分析+完整選項說明 已啟動');
+            window.addCustomFriend = addCustomFriend;
+            console.log('🏛️ OA系統 完整分析版 (所有角色詳細意見) 已啟動');
             console.log('👑 管理員: admin@oa.com / 1234');
         }
 
